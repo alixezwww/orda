@@ -1,0 +1,28 @@
+/* Простые стили: системный шрифт (ничего не скачивается), крупные кнопки для пальца */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, Roboto, Arial, sans-serif; background: #f4f6f5; color: #1b1f1d; line-height: 1.45; }
+main { max-width: 560px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.5rem; margin: .4em 0; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1.05rem; margin: .8em 0 .3em; }
+.small { font-size: .85rem; color: #555; }
+button { display: block; width: 100%; margin: 8px 0; padding: 12px; font-size: 1rem; border: 0; border-radius: 10px; background: #0b6e4f; color: #fff; cursor: pointer; }
+button:disabled { opacity: .4; }
+button.big { padding: 16px; font-size: 1.1rem; }
+button.ghost { background: #fff; color: #0b6e4f; border: 2px solid #0b6e4f; }
+button.opt { background: #fff; color: #1b1f1d; border: 2px solid #cfd8d4; text-align: left; }
+button.opt.on { border-color: #0b6e4f; background: #e3f2ec; }
+.row { display: flex; gap: 8px; }
+.row button { flex: 1; }
+.lang { display: flex; gap: 8px; justify-content: flex-end; }
+.lang button { width: auto; padding: 6px 12px; margin: 0; font-size: .85rem; background: #fff; color: #0b6e4f; border: 1px solid #0b6e4f; }
+.lang button.on { background: #0b6e4f; color: #fff; }
+.bar { height: 6px; background: #dde5e1; border-radius: 3px; overflow: hidden; }
+.bar div { height: 100%; background: #0b6e4f; }
+.card { background: #fff; border-radius: 12px; padding: 12px 14px; margin: 12px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.card.hero { background: #0b6e4f; color: #fff; }
+.warn { background: #fff4d6; border-left: 4px solid #e0a800; padding: 10px; border-radius: 6px; }
+textarea, input { width: 100%; font-size: 1rem; padding: 10px; border: 1px solid #cfd8d4; border-radius: 8px; margin-top: 4px; font-family: inherit; }
+label { display: block; margin: 12px 0; font-weight: 600; }
+a { color: #0b6e4f; }
+pre { background: #fff; padding: 10px; }
