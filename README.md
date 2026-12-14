@@ -1,6 +1,7 @@
 # Orda — твой шаг в Караганде / Қарағандыдағы қадамың
 
-> YOUTHERA Hackathon 2026. Команда: _[название команды]_, участники: _[имена]_.
+> YOUTHERA Hackathon 2026. Команда: **NurTeens** — Koshkimbay Alinur (капитан), Torekhanov Altair, Temirkhan Arman.
+> Презентация: [docs/deck/Orda_NurTeens.pdf](docs/deck/Orda_NurTeens.pdf)
 > ⚠ Команда: перенесите этот текст в официальный шаблон README организаторов, если он отличается.
 
 **Живая ссылка:** https://alixezwww.github.io/orda/  
