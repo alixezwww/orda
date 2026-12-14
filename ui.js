@@ -433,8 +433,9 @@ function planScreen() {
         '<p class="small">📞 ' + esc(org.contact) + '</p>' +
         '<p class="small"><b>' + t('msgTitle') + '</b></p><p class="small">' + esc(msg) + '</p>' +
         '<button class="btn sm soft" onclick="copyMsg(' + i + ')">📋 ' + t('copy') + '</button></details>' +
-      '<div class="row">' + (s.done ? '' : '<button class="btn sm ok" onclick="toggleDone(' + i + ')">✓ ' + t('markDone') + '</button>') +
-      '<button class="btn sm soft" style="flex:0 0 auto" onclick="removeStep(' + i + ')">' + t('remove') + '</button></div>' +
+      // кнопки друг под другом, чтобы не вылезали за край на узком экране
+      (s.done ? '' : '<button class="btn sm ok" onclick="toggleDone(' + i + ')">✓ ' + t('markDone') + '</button>') +
+      '<button class="btn sm soft" onclick="removeStep(' + i + ')">' + t('remove') + '</button>' +
       '</div></div></div>';
   });
   html += '<h3>🏆 ' + t('badges') + '</h3>' + badgesHtml();
