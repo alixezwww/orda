@@ -1,172 +1,221 @@
 /*
  * ЧАСТЬ 3: ИНТЕРФЕЙС И ЯЗЫК (ui.js)
  * --------------------------------------------------------------
- * Этот файл рисует экраны и переключает язык (қазақша / русский).
- * Экраны по порядку:
- *   1. start    - приветствие и выбор языка
- *   2. question - вопросы анкеты (по одному на экран)
- *   3. result   - совет + 3 реальные организации
- *   4. plan     - мой шаг: что сделать, когда, что спросить
- *   5. done     - «Я сделал(а)!» и вопрос, помог ли шаг
+ * Этот файл рисует все экраны и переключает язык и тему.
  *
- * Где хранятся данные: только в памяти телефона (localStorage).
- * На сервер ничего не отправляется.
+ * Вкладки нижнего меню:
+ *   home    - главная: старт теста, мой прогресс
+ *   explore - каталог всех возможностей Караганды (поиск, фильтры, ★)
+ *   plan    - мой план: до 3 шагов, дата, напоминание в календарь, награды
+ *   weigh   - «взвесить решение»: свои причины остаться / уехать
+ * Отдельные экраны: quiz (вопросы), result (совет), done, stats (для команды).
+ *
+ * ВСЕ данные хранятся только в телефоне (localStorage). Сервера нет.
+ * Имя, телефон, школу, геолокацию мы не спрашиваем и не храним.
  */
 
-// ---------- Тексты интерфейса на двух языках ----------
+// ================= 1. ТЕКСТЫ НА ДВУХ ЯЗЫКАХ =================
 const T = {
   ru: {
-    title: 'Orda: твой шаг в Караганде',
-    intro: 'Остаться, уехать учиться и вернуться или уехать? Ответь на 8 вопросов — и получи честный совет и один реальный шаг: встречу, пробное занятие или звонок в организацию Караганды.',
-    privacy: 'Мы не спрашиваем имя, телефон, школу и не знаем, где ты. Всё хранится только в твоём телефоне.',
-    start: 'Начать', next: 'Дальше', back: 'Назад',
-    myPlan: 'Мой план',
-    step: 'Вопрос',
-    resultTitle: 'Наш совет',
+    tagline: 'Остаться, уехать учиться и вернуться — или уехать? Узнай, что реально есть в Караганде, и сделай один настоящий шаг.',
+    title: 'Остаться в Караганде или уехать?',
+    badge: 'Для 9–11 класса · Караганда',
+    start: 'Пройти тест · 2 минуты', again: 'Пройти тест заново', seeResult: 'Мой последний результат',
+    privacy: 'Без регистрации. Мы не спрашиваем имя, телефон и школу. Всё хранится только в твоём телефоне.',
+    how: 'Как это работает',
+    how1: 'Ответь на 8 вопросов', how2: 'Получи совет', how3: 'Выбери реальное место в Караганде', how4: 'Сходи и отметь шаг',
+    orgsCount: 'мест в каталоге', doneCount: 'шагов сделано',
+    tabs: { home: 'Главная', explore: 'Места', plan: 'План', weigh: 'Взвесить' },
+    q: 'Вопрос', of: 'из', next: 'Дальше', back: 'Назад', pick2: 'выбери до 2',
+    resultTitle: 'Твой результат',
     paths: {
-      stay:  { h: 'Попробуй свой путь в Караганде', p: 'Судя по ответам, тебе важны семья и стабильность, а нужное есть рядом. Проверь это на деле: сходи в одно место из списка ниже.' },
-      ret:   { h: 'Уехать учиться и вернуться с опытом', p: 'Тебе важно и развиваться, и быть рядом с домом. Многие так и делают: учатся в другом городе и возвращаются. Чтобы было куда вернуться, познакомься с местными возможностями уже сейчас.' },
-      leave: { h: 'Уехать — тоже нормальный выбор', p: 'Тебе важен опыт другого города, и уехать может быть правильным решением. Но перед отъездом поговори с людьми здесь: они помогут понять, куда ехать и что ты теряешь или получаешь.' }
+      stay:  { n: 'Остаться',           h: 'Попробуй свой путь в Караганде', p: 'По твоим ответам, тебе важны семья и стабильность. Проверь на деле, подходит ли тебе то, что есть рядом: сходи в одно из мест ниже.' },
+      ret:   { n: 'Уехать и вернуться', h: 'Уехать учиться и вернуться с опытом', p: 'По твоим ответам, тебе важно и развиваться, и быть ближе к дому. Познакомься с местными возможностями уже сейчас, чтобы знать, куда можно вернуться.' },
+      leave: { n: 'Уехать',             h: 'Уехать — тоже нормальный выбор', p: 'По твоим ответам, тебе важен опыт другого города. Перед решением поговори с людьми здесь: это поможет понять, куда и зачем ехать.' }
     },
+    pctNote: 'Проценты — это доля баллов из твоих ответов, а не прогноз.',
     noExp: 'Ты ещё ни разу не был(а) на встрече по своей теме в Караганде. Значит, решение пока принимается без информации — один реальный шаг это исправит.',
-    pick: 'Выбери ОДИН шаг на эту неделю:',
-    choose: 'Выбрать этот шаг',
-    source: 'Источник', checked: 'проверено', notChecked: 'Не проверено',
-    planTitle: 'Мой шаг',
-    when: 'Когда сделаю?',
-    ask: 'Что спросить:',
-    contact: 'Контакт',
-    msgTitle: 'Готовое сообщение (можно скопировать):',
+    pickOne: 'Добавь хотя бы один шаг в план:',
+    add: '+ В мой план', added: '✓ В плане', full: 'В плане уже 3 шага',
+    share: 'Поделиться результатом', shareText: 'Я прошёл(ла) тест Orda: мой путь — ',
+    copied: 'Скопировано', saved: 'Добавлено в план',
+    source: 'Источник', checked: 'проверено', more: 'Подробнее и что спросить',
+    ask: 'Что спросить на встрече:', contact: 'Контакт',
+    search: 'Поиск: робототехника, медицина, работа…', all: 'Все', fav: '★ Избранное', nothing: 'Ничего не найдено',
+    exploreTitle: 'Возможности Караганды', exploreSub: 'Только реальные организации со ссылкой на источник. ⚠ — что мы ещё не проверили.',
+    planTitle: 'Мой план', planEmpty: 'План пока пуст. Пройди тест или выбери место во вкладке «Места».',
+    when: 'Когда сделаю', remind: '📅 Напоминание в календарь', msgTitle: 'Готовое сообщение:',
     msg: 'Здравствуйте! Я школьник(ца) {g} класса из Караганды. Мне интересно направление «{i}». Можно ли прийти к вам на день открытых дверей, экскурсию или пробное занятие? Подскажите, пожалуйста, дату. Спасибо!',
-    copy: 'Скопировать', copied: 'Скопировано!',
-    save: 'Сохранить план',
-    did: 'Я сделал(а) этот шаг!',
-    restart: 'Пройти заново',
-    doneTitle: 'Молодец! Ты сделал(а) реальный шаг.',
-    helped: 'Стало ли понятнее, оставаться или уезжать?',
-    yes: 'Да', partly: 'Немного', no: 'Нет',
-    thanks: 'Спасибо! Ответ сохранён анонимно на этом телефоне.',
-    another: 'Выбрать следующий шаг'
+    copy: 'Скопировать сообщение', remove: 'Убрать', markDone: 'Я сделал(а) этот шаг',
+    badges: 'Награды', bFirst: 'Прошёл тест', bPlan: 'Есть план', bAction: 'Первый шаг', bFav: 'Исследователь', bWeigh: 'Мыслитель', bTriple: '3 шага',
+    doneTitle: 'Молодец! Ты сделал(а) реальный шаг 🎉', helped: 'Стало ли понятнее, оставаться или уезжать?',
+    yes: 'Да', partly: 'Немного', no: 'Нет', thanks: 'Спасибо! Ответ сохранён анонимно.',
+    weighTitle: 'Взвесить решение', weighSub: 'Запиши свои причины остаться и уехать. Поставь важность от 1 до 3. Это видишь только ты.',
+    stayCol: '🏡 Остаться', leaveCol: '✈️ Уехать', placeholder: 'Твоя причина, например: семья рядом',
+    imp: 'Важность', scaleStay: 'Сейчас перевешивает: остаться', scaleLeave: 'Сейчас перевешивает: уехать', scaleEven: 'Пока поровну',
+    weighHint: 'Не хватает информации? Найди место во вкладке «Места» и спроси у людей лично.',
+    ideas: 'Частые причины (нажми, если это про тебя):',
+    ideasStay: ['Семья и друзья рядом', 'Не нужно платить за жильё', 'Нужная специальность есть здесь', 'Хочу работать в своём регионе'],
+    ideasLeave: ['Нужной специальности здесь нет', 'Хочу опыт большого города', 'Хочу учиться за границей', 'Получил(а) грант в другом городе'],
+    dark: 'Тема'
   },
   kz: {
-    title: 'Orda: Қарағандыдағы сенің қадамың',
-    intro: 'Қалу, оқуға кетіп қайта оралу әлде кету? 8 сұраққа жауап бер — адал кеңес пен бір нақты қадам ал: Қарағандыдағы ұйыммен кездесу, сынақ сабақ немесе қоңырау.',
-    privacy: 'Біз атыңды, телефоныңды, мектебіңді сұрамаймыз және қайда екеніңді білмейміз. Бәрі тек сенің телефоныңда сақталады.',
-    start: 'Бастау', next: 'Әрі қарай', back: 'Артқа',
-    myPlan: 'Менің жоспарым',
-    step: 'Сұрақ',
-    resultTitle: 'Біздің кеңес',
+    tagline: 'Қалу, оқуға кетіп оралу — әлде кету? Қарағандыда шын мәнінде не бар екенін біліп, бір нақты қадам жаса.',
+    title: 'Қарағандыда қалу ма, кету ме?',
+    badge: '9–11 сыныпқа · Қарағанды',
+    start: 'Тест тапсыру · 2 минут', again: 'Тестті қайта өту', seeResult: 'Соңғы нәтижем',
+    privacy: 'Тіркеусіз. Атыңды, телефоныңды, мектебіңді сұрамаймыз. Бәрі тек сенің телефоныңда сақталады.',
+    how: 'Бұл қалай жұмыс істейді',
+    how1: '8 сұраққа жауап бер', how2: 'Кеңес ал', how3: 'Қарағандыдан нақты орын таңда', how4: 'Барып, қадамды белгіле',
+    orgsCount: 'каталогтағы орын', doneCount: 'қадам орындалды',
+    tabs: { home: 'Басты', explore: 'Орындар', plan: 'Жоспар', weigh: 'Салмақта' },
+    q: 'Сұрақ', of: '/', next: 'Әрі қарай', back: 'Артқа', pick2: '2-ге дейін таңда',
+    resultTitle: 'Сенің нәтижең',
     paths: {
-      stay:  { h: 'Өз жолыңды Қарағандыда байқап көр', p: 'Жауаптарыңа қарағанда, саған отбасы мен тұрақтылық маңызды, ал керегі жақын жерде бар. Оны іс жүзінде тексер: төмендегі тізімнен бір жерге бар.' },
-      ret:   { h: 'Оқуға кетіп, тәжірибемен оралу', p: 'Саған дамыту да, үйге жақын болу да маңызды. Көбі солай істейді: басқа қалада оқып, қайта оралады. Оралатын жерің болуы үшін жергілікті мүмкіндіктермен қазірден таныс.' },
-      leave: { h: 'Кету де — қалыпты таңдау', p: 'Саған басқа қаланың тәжірибесі маңызды, кету дұрыс шешім болуы мүмкін. Бірақ кетер алдында мұндағы адамдармен сөйлес: олар қайда бару керегін түсінуге көмектеседі.' }
+      stay:  { n: 'Қалу',         h: 'Өз жолыңды Қарағандыда байқап көр', p: 'Жауаптарыңа қарағанда, саған отбасы мен тұрақтылық маңызды. Жақын жердегі мүмкіндіктер саған сай ма — іс жүзінде тексер: төмендегі орындардың біріне бар.' },
+      ret:   { n: 'Кетіп, оралу', h: 'Оқуға кетіп, тәжірибемен оралу', p: 'Жауаптарыңа қарағанда, саған дамыту да, үйге жақын болу да маңызды. Қайда оралуға болатынын білу үшін жергілікті мүмкіндіктермен қазірден таныс.' },
+      leave: { n: 'Кету',         h: 'Кету де — қалыпты таңдау', p: 'Жауаптарыңа қарағанда, саған басқа қаланың тәжірибесі маңызды. Шешім алдында мұндағы адамдармен сөйлес: бұл қайда және не үшін бару керегін түсінуге көмектеседі.' }
     },
+    pctNote: 'Пайыздар — болжам емес, жауаптарыңнан жиналған ұпайлардың үлесі.',
     noExp: 'Сен Қарағандыда өз тақырыбың бойынша әлі бірде-бір кездесуде болмапсың. Демек, шешім әзірге ақпаратсыз қабылданып жатыр — бір нақты қадам мұны түзетеді.',
-    pick: 'Осы аптаға БІР қадам таңда:',
-    choose: 'Осы қадамды таңдау',
-    source: 'Дереккөз', checked: 'тексерілді', notChecked: 'Тексерілмеген',
-    planTitle: 'Менің қадамым',
-    when: 'Қашан істеймін?',
-    ask: 'Не сұрау керек:',
-    contact: 'Байланыс',
-    msgTitle: 'Дайын хабарлама (көшіруге болады):',
+    pickOne: 'Жоспарға кемінде бір қадам қос:',
+    add: '+ Жоспарыма', added: '✓ Жоспарда', full: 'Жоспарда 3 қадам бар',
+    share: 'Нәтижемен бөлісу', shareText: 'Мен Orda тестін тапсырдым: менің жолым — ',
+    copied: 'Көшірілді', saved: 'Жоспарға қосылды',
+    source: 'Дереккөз', checked: 'тексерілді', more: 'Толығырақ және не сұрау керек',
+    ask: 'Кездесуде не сұрау керек:', contact: 'Байланыс',
+    search: 'Іздеу: робототехника, медицина, жұмыс…', all: 'Барлығы', fav: '★ Таңдаулы', nothing: 'Ештеңе табылмады',
+    exploreTitle: 'Қарағанды мүмкіндіктері', exploreSub: 'Тек дереккөзі бар нақты ұйымдар. ⚠ — әлі тексерілмегені.',
+    planTitle: 'Менің жоспарым', planEmpty: 'Жоспар әзірге бос. Тест тапсыр немесе «Орындар» бөлімінен орын таңда.',
+    when: 'Қашан істеймін', remind: '📅 Күнтізбеге еске салу', msgTitle: 'Дайын хабарлама:',
     msg: 'Сәлеметсіз бе! Мен Қарағандыдағы {g}-сынып оқушысымын. Маған «{i}» бағыты қызық. Сіздерге ашық есік күніне, экскурсияға немесе сынақ сабаққа келуге бола ма? Күнін айтып жібересіз бе. Рахмет!',
-    copy: 'Көшіру', copied: 'Көшірілді!',
-    save: 'Жоспарды сақтау',
-    did: 'Мен бұл қадамды жасадым!',
-    restart: 'Қайта өту',
-    doneTitle: 'Жарайсың! Сен нақты қадам жасадың.',
-    helped: 'Қалу немесе кету түсініктірек болды ма?',
-    yes: 'Иә', partly: 'Аздап', no: 'Жоқ',
-    thanks: 'Рахмет! Жауап осы телефонда анонимді сақталды.',
-    another: 'Келесі қадамды таңдау'
+    copy: 'Хабарламаны көшіру', remove: 'Өшіру', markDone: 'Мен бұл қадамды жасадым',
+    badges: 'Марапаттар', bFirst: 'Тест өтті', bPlan: 'Жоспар бар', bAction: 'Алғашқы қадам', bFav: 'Зерттеуші', bWeigh: 'Ойшыл', bTriple: '3 қадам',
+    doneTitle: 'Жарайсың! Сен нақты қадам жасадың 🎉', helped: 'Қалу немесе кету түсініктірек болды ма?',
+    yes: 'Иә', partly: 'Аздап', no: 'Жоқ', thanks: 'Рахмет! Жауап анонимді сақталды.',
+    weighTitle: 'Шешімді салмақта', weighSub: 'Қалу және кету себептеріңді жаз. Маңыздылығын 1-ден 3-ке дейін қой. Мұны тек сен көресің.',
+    stayCol: '🏡 Қалу', leaveCol: '✈️ Кету', placeholder: 'Өз себебің, мысалы: отбасым жақын',
+    imp: 'Маңыздылығы', scaleStay: 'Қазір басым: қалу', scaleLeave: 'Қазір басым: кету', scaleEven: 'Әзірге тең',
+    weighHint: 'Ақпарат жетпей ме? «Орындар» бөлімінен орын тауып, адамдардан өзің сұра.',
+    ideas: 'Жиі кездесетін себептер (саған қатысты болса, бас):',
+    ideasStay: ['Отбасы мен достар жақын', 'Пәтерге ақша төлеудің қажеті жоқ', 'Керекті мамандық осында бар', 'Өз өңірімде жұмыс істегім келеді'],
+    ideasLeave: ['Керекті мамандық мұнда жоқ', 'Үлкен қала тәжірибесі керек', 'Шетелде оқығым келеді', 'Басқа қалада грант алдым'],
+    dark: 'Тақырып'
   }
 };
 
-// ---------- Состояние приложения ----------
-var lang = localStorage.getItem('orda_lang') || 'kz'; // по умолчанию казахский
-var answers = {};
-var qIndex = 0;
+// ================= 2. СОСТОЯНИЕ И ХРАНИЛИЩЕ =================
+// load/save — короткие функции для работы с памятью телефона
+function load(key, def) { try { return JSON.parse(localStorage.getItem('orda_' + key)) || def; } catch (e) { return def; } }
+function save(key, val) { localStorage.setItem('orda_' + key, JSON.stringify(val)); }
+
+var lang = load('lang', 'kz');           // язык
+var theme = load('theme', 'light');      // тема
+var answers = {};                        // ответы текущего теста
+var qIndex = 0;                          // номер вопроса
+var screen = 'home';                     // текущий экран
+var lastScreen = '';                     // предыдущий экран (для анимации)
+var filter = { q: '', tag: 'all' };      // фильтр каталога
 var app = document.getElementById('app');
 
-// Короткая функция: текст на текущем языке
 function t(key) { return T[lang][key]; }
-function L(obj) { return obj[lang] || obj.ru; } // для объектов { ru, kz } из data.js
-
-// Защита от «поломки» страницы спецсимволами в тексте
+function L(obj) { return obj[lang] || obj.ru; }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
+function orgById(id) { return ORGS.filter(function (o) { return o.id === id; })[0]; }
 
-// ---------- Анонимная статистика (только на этом телефоне) ----------
-// Считаем только количество событий, без ответов и без личных данных.
-function track(event) {
-  var s = JSON.parse(localStorage.getItem('orda_stats') || '{}');
-  s[event] = (s[event] || 0) + 1;
-  localStorage.setItem('orda_stats', JSON.stringify(s));
+// Анонимные счётчики: только количество событий, без ответов и без личных данных
+function track(ev) { var s = load('stats', {}); s[ev] = (s[ev] || 0) + 1; save('stats', s); }
+
+// Всплывающее сообщение внизу экрана
+function toast(text) {
+  var d = document.createElement('div'); d.className = 'toast'; d.textContent = text;
+  document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1800);
 }
 
-// ---------- Переключатель языка (сверху на каждом экране) ----------
-function langBar() {
-  return '<div class="lang">' +
-    '<button class="' + (lang === 'kz' ? 'on' : '') + '" onclick="setLang(\'kz\')">Қазақша</button>' +
-    '<button class="' + (lang === 'ru' ? 'on' : '') + '" onclick="setLang(\'ru\')">Русский</button>' +
-    '</div>';
-}
-function setLang(l) {
-  lang = l;
-  localStorage.setItem('orda_lang', l);
-  document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
-  render(currentScreen);
-}
+// ================= 3. ГЛАВНАЯ ФУНКЦИЯ ОТРИСОВКИ =================
+function go(s) { screen = s; render(); window.scrollTo(0, 0); }
 
-// ---------- Экраны ----------
-var currentScreen = 'start';
-function render(screen) {
-  currentScreen = screen;
-  var html = langBar();
-  if (screen === 'start')    html += startScreen();
-  if (screen === 'question') html += questionScreen();
-  if (screen === 'result')   html += resultScreen();
-  if (screen === 'plan')     html += planScreen();
-  if (screen === 'done')     html += doneScreen();
+function render() {
+  document.body.className = theme === 'dark' ? 'dark' : '';
+  document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+  // анимация появления — только при переходе на другой экран
+  var html = topBar() + '<div class="' + (screen !== lastScreen ? 'fade' : '') + '">';
+  lastScreen = screen;
+  if (screen === 'home')    html += homeScreen();
+  if (screen === 'quiz')    html += quizScreen();
+  if (screen === 'result')  html += resultScreen();
+  if (screen === 'explore') html += exploreScreen();
+  if (screen === 'plan')    html += planScreen();
+  if (screen === 'weigh')   html += weighScreen();
+  if (screen === 'done')    html += doneScreen();
+  html += '</div>';
   app.innerHTML = html;
-  window.scrollTo(0, 0);
+  renderTabs();
 }
 
-function startScreen() {
-  var plan = localStorage.getItem('orda_plan');
-  return '<h1>' + t('title') + '</h1>' +
-    '<p>' + t('intro') + '</p>' +
-    '<p class="small">🔒 ' + t('privacy') + '</p>' +
-    '<button class="big" onclick="startQuiz()">' + t('start') + '</button>' +
-    (plan ? '<button class="big ghost" onclick="render(\'plan\')">' + t('myPlan') + '</button>' : '');
+function topBar() {
+  return '<div class="top"><div class="logo"><i></i>Orda</div><div class="tools">' +
+    '<button class="pill ' + (lang === 'kz' ? 'on' : '') + '" onclick="setLang(\'kz\')">ҚАЗ</button>' +
+    '<button class="pill ' + (lang === 'ru' ? 'on' : '') + '" onclick="setLang(\'ru\')">РУС</button>' +
+    '<button class="pill" aria-label="' + t('dark') + '" onclick="toggleTheme()">' + (theme === 'dark' ? '☀️' : '🌙') + '</button>' +
+    '</div></div>';
+}
+function setLang(l) { lang = l; save('lang', l); render(); }
+function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; save('theme', theme); render(); }
+
+// Нижнее меню (не показываем во время теста)
+function renderTabs() {
+  var nav = document.getElementById('tabs');
+  if (screen === 'quiz') { nav.style.display = 'none'; return; }
+  nav.style.display = '';
+  var items = [['home', '🏠'], ['explore', '🧭'], ['plan', '✅'], ['weigh', '⚖️']];
+  var active = screen === 'result' ? 'home' : (screen === 'done' ? 'plan' : screen);
+  nav.innerHTML = '<div class="in">' + items.map(function (it) {
+    return '<button class="' + (active === it[0] ? 'on' : '') + '" onclick="go(\'' + it[0] + '\')"><span>' + it[1] + '</span>' + T[lang].tabs[it[0]] + '</button>';
+  }).join('') + '</div>';
 }
 
-function startQuiz() {
-  answers = {}; qIndex = 0;
-  track('started');
-  render('question');
+// ================= 4. ГЛАВНАЯ =================
+function homeScreen() {
+  var steps = load('steps', []);
+  var done = steps.filter(function (s) { return s.done; }).length;
+  var last = load('answers', null);
+  return '<div class="hero"><span class="badge">📍 ' + t('badge') + '</span>' +
+    '<h1>' + t('title') + '</h1>' +
+    '<p>' + t('tagline') + '</p>' +
+    '<button class="btn light" onclick="startQuiz()">' + (last ? t('again') : t('start')) + ' →</button>' +
+    '<div class="sun"></div></div>' +
+    (last ? '<button class="btn soft" onclick="answers=load(\'answers\',{});go(\'result\')">📊 ' + t('seeResult') + '</button>' : '') +
+    '<div class="grid2">' +
+      '<div class="tile" onclick="go(\'explore\')"><span class="ic">🧭</span><b>' + ORGS.length + '</b><span class="small">' + t('orgsCount') + '</span></div>' +
+      '<div class="tile" onclick="go(\'plan\')"><span class="ic">✅</span><b>' + done + ' / ' + steps.length + '</b><span class="small">' + t('doneCount') + '</span></div>' +
+    '</div>' +
+    '<div class="card"><h3>' + t('how') + '</h3>' +
+      ['how1', 'how2', 'how3', 'how4'].map(function (k, i) { return '<p>' + ['1️⃣', '2️⃣', '3️⃣', '4️⃣'][i] + ' ' + t(k) + '</p>'; }).join('') +
+    '</div>' +
+    '<p class="small center">🔒 ' + t('privacy') + '</p>';
 }
 
-function questionScreen() {
+// ================= 5. ТЕСТ =================
+function startQuiz() { answers = {}; qIndex = 0; track('started'); go('quiz'); }
+
+function quizScreen() {
   var q = QUESTIONS[qIndex];
   var chosen = [].concat(answers[q.id] || []);
-  var html = '<p class="small">' + t('step') + ' ' + (qIndex + 1) + ' / ' + QUESTIONS.length + '</p>' +
-    '<div class="bar"><div style="width:' + Math.round(qIndex / QUESTIONS.length * 100) + '%"></div></div>' +
+  var html = '<p class="small">' + t('q') + ' ' + (qIndex + 1) + ' ' + t('of') + ' ' + QUESTIONS.length + (q.multi ? ' · ' + t('pick2') : '') + '</p>' +
+    '<div class="progress"><div style="width:' + Math.round((qIndex + 1) / QUESTIONS.length * 100) + '%"></div></div>' +
     '<h2>' + L(q.q) + '</h2>';
   q.options.forEach(function (opt) {
     var on = chosen.indexOf(opt.v) !== -1 ? ' on' : '';
-    html += '<button class="opt' + on + '" onclick="choose(\'' + q.id + '\',\'' + opt.v + '\')">' + L(opt.t) + '</button>';
+    html += '<button class="opt' + on + '" onclick="choose(\'' + q.id + '\',\'' + opt.v + '\')"><span class="em">' + (opt.em || '•') + '</span>' + L(opt.t) + '</button>';
   });
-  html += '<div class="row">';
-  if (qIndex > 0) html += '<button class="ghost" onclick="qIndex--;render(\'question\')">' + t('back') + '</button>';
-  // кнопка «Дальше» нужна только для вопроса с несколькими ответами
-  if (q.multi) html += '<button ' + (chosen.length ? '' : 'disabled') + ' onclick="nextQ()">' + t('next') + '</button>';
-  html += '</div>';
-  return html;
+  html += '<div class="row"><button class="btn soft" onclick="prevQ()">← ' + t('back') + '</button>';
+  if (q.multi) html += '<button class="btn" ' + (chosen.length ? '' : 'disabled') + ' onclick="nextQ()">' + t('next') + ' →</button>';
+  return html + '</div>';
 }
 
 function choose(qid, v) {
@@ -174,124 +223,249 @@ function choose(qid, v) {
   if (q.multi) {
     var arr = [].concat(answers[qid] || []);
     var i = arr.indexOf(v);
-    if (i !== -1) arr.splice(i, 1);            // убрать, если уже выбран
-    else if (arr.length < q.multi) arr.push(v); // добавить, если есть место
-    answers[qid] = arr;
-    render('question');
+    if (i !== -1) arr.splice(i, 1);                 // убрать, если уже выбран
+    else if (arr.length < q.multi) arr.push(v);     // добавить, если есть место
+    answers[qid] = arr; render();
   } else {
     answers[qid] = v;
-    nextQ();
+    render();
+    setTimeout(nextQ, 150); // маленькая пауза, чтобы было видно выбор
   }
 }
-
+function prevQ() { if (qIndex === 0) go('home'); else { qIndex--; render(); } }
 function nextQ() {
   qIndex++;
-  if (qIndex >= QUESTIONS.length) { track('finished'); render('result'); }
-  else render('question');
+  if (qIndex >= QUESTIONS.length) { track('finished'); save('answers', answers); go('result'); }
+  else render();
 }
 
-var lastResult = null;
+// ================= 6. РЕЗУЛЬТАТ =================
 function resultScreen() {
-  lastResult = calcResult(answers);
-  var p = T[lang].paths[lastResult.path];
+  var r = calcResult(answers);
+  var P = T[lang].paths;
   var html = '<h1>' + t('resultTitle') + '</h1>' +
-    '<div class="card hero"><h2>' + p.h + '</h2><p>' + p.p + '</p></div>';
-  if (lastResult.noExperience) html += '<p class="warn">' + t('noExp') + '</p>';
-  html += '<h3>' + t('pick') + '</h3>';
-  lastResult.orgs.forEach(function (org) { html += orgCard(org, true); });
-  html += '<button class="ghost" onclick="startQuiz()">' + t('restart') + '</button>';
+    '<div class="verdict ' + r.path + '"><h2>' + P[r.path].h + '</h2><p>' + P[r.path].p + '</p></div>' +
+    '<div class="card paths">' + ['stay', 'ret', 'leave'].map(function (k) {
+      return '<div class="pbar"><div class="lbl"><span>' + P[k].n + '</span><b>' + r.percent[k] + '%</b></div>' +
+        '<div class="track"><div class="fill" style="width:' + r.percent[k] + '%;background:var(--' + k + ')"></div></div></div>';
+    }).join('') + '<p class="small">' + t('pctNote') + '</p></div>';
+  if (r.noExperience) html += '<p class="warnbox">💡 ' + t('noExp') + '</p>';
+  html += '<h3>' + t('pickOne') + '</h3>';
+  r.orgs.forEach(function (org) { html += orgCard(org, true); });
+  html += '<button class="btn ghost" onclick="shareResult(\'' + r.path + '\')">📤 ' + t('share') + '</button>' +
+    '<button class="btn soft" onclick="startQuiz()">↻ ' + t('again') + '</button>';
   return html;
 }
 
-function orgCard(org, withButton) {
-  return '<div class="card">' +
+// Поделиться: только путь и ссылка, без личных данных
+function shareResult(path) {
+  var text = t('shareText') + T[lang].paths[path].n + '. ';
+  var url = location.origin + location.pathname;
+  if (navigator.share) navigator.share({ title: 'Orda', text: text, url: url }).catch(function () {});
+  else copyText(text + url);
+}
+function copyText(s) {
+  var ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(t('copied')); } catch (e) {}
+  ta.remove();
+}
+
+// ================= 7. КАРТОЧКА ОРГАНИЗАЦИИ =================
+function orgCard(org, showAdd) {
+  var favs = load('fav', []);
+  var inPlan = load('steps', []).some(function (s) { return s.org === org.id; });
+  var isFav = favs.indexOf(org.id) !== -1;
+  return '<div class="card org"><div class="head"><div class="av">' + org.icon + '</div><div style="flex:1">' +
     '<h3>' + esc(L(org.name)) + '</h3>' +
+    '<div class="tags"><span class="tag type">' + TYPES[org.path].em + ' ' + L(TYPES[org.path]) + '</span>' +
+      org.tags.slice(0, 3).map(function (k) { return '<span class="tag">' + TAGS[k].em + ' ' + L(TAGS[k]) + '</span>'; }).join('') + '</div>' +
+    '</div><button class="star ' + (isFav ? 'on' : '') + '" onclick="toggleFav(\'' + org.id + '\')" aria-label="fav">' + (isFav ? '★' : '☆') + '</button></div>' +
     '<p>' + esc(L(org.what)) + '</p>' +
-    '<p><b>→ ' + esc(L(org.action)) + '</b></p>' +
-    '<p class="small">' + t('contact') + ': ' + esc(org.contact) + '</p>' +
-    '<p class="small">' + t('source') + ': <a href="' + esc(org.source) + '" target="_blank" rel="noopener">' + t('checked') + ' ' + org.checked + '</a>' +
-    (org.note ? '<br>⚠ ' + t('notChecked') + ': ' + esc(L(org.note)) : '') + '</p>' +
-    (withButton ? '<button onclick="pickOrg(\'' + org.id + '\')">' + t('choose') + '</button>' : '') +
+    '<div class="action">👉 ' + esc(L(org.action)) + '</div>' +
+    '<details><summary>' + t('more') + '</summary>' +
+      '<p class="small"><b>' + t('ask') + '</b></p><ol class="small">' + L(org.ask).map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ol>' +
+      '<p class="small">📞 ' + t('contact') + ': ' + esc(org.contact) + '</p>' +
+      '<p class="small">🔗 ' + t('source') + ': <a href="' + esc(org.source) + '" target="_blank" rel="noopener">' + t('checked') + ' ' + org.checked + '</a></p>' +
+      (org.note ? '<p class="note">⚠ ' + esc(L(org.note)) + '</p>' : '') +
+    '</details>' +
+    (showAdd ? '<button class="btn sm ' + (inPlan ? 'ok' : '') + '" onclick="addStep(\'' + org.id + '\')">' + (inPlan ? t('added') : t('add')) + '</button>' : '') +
     '</div>';
 }
 
-// Сохраняем план: только id организации, дату, класс и интерес. Без имени!
-function pickOrg(id) {
-  var plan = {
-    org: id,
-    date: '',
-    grade: answers.grade || '',
-    interest: [].concat(answers.interest || [])[0] || '',
-    path: lastResult ? lastResult.path : ''
-  };
-  localStorage.setItem('orda_plan', JSON.stringify(plan));
-  track('planned');
-  render('plan');
+function toggleFav(id) {
+  var f = load('fav', []); var i = f.indexOf(id);
+  if (i === -1) f.push(id); else f.splice(i, 1);
+  save('fav', f); render();
 }
 
-function getPlan() { return JSON.parse(localStorage.getItem('orda_plan') || 'null'); }
+// ================= 8. КАТАЛОГ «МЕСТА» =================
+function filteredOrgs() {
+  var favs = load('fav', []);
+  var q = filter.q.toLowerCase();
+  var f = filter.tag;
+  return ORGS.filter(function (o) {
+    if (f === 'fav' && favs.indexOf(o.id) === -1) return false;
+    if (f.indexOf('type:') === 0 && o.path !== f.slice(5)) return false;
+    if (f.indexOf('tag:') === 0 && o.tags.indexOf(f.slice(4)) === -1) return false;
+    if (!q) return true;
+    // ищем по названию, описанию и действию на обоих языках
+    return (o.name.ru + o.name.kz + o.what.ru + o.what.kz + o.action.ru + o.action.kz).toLowerCase().indexOf(q) !== -1;
+  });
+}
+function listHtml() {
+  var list = filteredOrgs();
+  return list.length ? list.map(function (o) { return orgCard(o, true); }).join('') : '<p class="center muted">' + t('nothing') + '</p>';
+}
+function exploreScreen() {
+  var chips = [['all', t('all')], ['fav', t('fav')]]
+    .concat(Object.keys(TYPES).map(function (k) { return ['type:' + k, TYPES[k].em + ' ' + L(TYPES[k])]; }))
+    .concat(Object.keys(TAGS).map(function (k) { return ['tag:' + k, TAGS[k].em + ' ' + L(TAGS[k])]; }));
+  return '<h1>' + t('exploreTitle') + '</h1><p class="small">' + t('exploreSub') + '</p>' +
+    '<input class="search" placeholder="' + t('search') + '" value="' + esc(filter.q) + '" oninput="filter.q=this.value;refreshList()">' +
+    '<div class="chips">' + chips.map(function (c) {
+      return '<button class="chip ' + (filter.tag === c[0] ? 'on' : '') + '" onclick="filter.tag=\'' + c[0] + '\';render()">' + c[1] + '</button>';
+    }).join('') + '</div>' +
+    '<div id="list">' + listHtml() + '</div>';
+}
+// При вводе в поиск перерисовываем только список, чтобы не пропадала клавиатура
+function refreshList() { document.getElementById('list').innerHTML = listHtml(); }
+
+// ================= 9. ПЛАН =================
+// Шаг плана: { org: 'kartu', date: '2026-12-20', done: false }. Не больше 3 шагов.
+function addStep(id) {
+  var steps = load('steps', []);
+  if (steps.some(function (s) { return s.org === id; })) { go('plan'); return; }
+  if (steps.length >= 3) { toast(t('full')); return; }
+  steps.push({ org: id, date: '', done: false });
+  save('steps', steps); track('planned'); toast(t('saved'));
+  render();
+}
 
 function planScreen() {
-  var plan = getPlan();
-  if (!plan) return startScreen();
-  var org = ORGS.filter(function (o) { return o.id === plan.org; })[0];
-  var interestName = plan.interest && TAGS[plan.interest] ? L(TAGS[plan.interest]) : '';
-  var msg = t('msg').replace('{g}', plan.grade || '…').replace('{i}', interestName || '…');
-  var html = '<h1>' + t('planTitle') + '</h1>' + orgCard(org, false) +
-    '<label>' + t('when') + '<input type="date" id="date" value="' + esc(plan.date) + '" onchange="saveDate(this.value)"></label>' +
-    '<h3>' + t('ask') + '</h3><ol>';
-  L(org.ask).forEach(function (a) { html += '<li>' + esc(a) + '</li>'; });
-  html += '</ol><p class="small">' + t('msgTitle') + '</p>' +
-    '<textarea id="msg" rows="5" readonly>' + esc(msg) + '</textarea>' +
-    '<button class="ghost" onclick="copyMsg(this)">' + t('copy') + '</button>' +
-    '<button class="big" onclick="didIt()">' + t('did') + '</button>' +
-    '<button class="ghost" onclick="startQuiz()">' + t('restart') + '</button>';
+  var steps = load('steps', []);
+  var html = '<h1>' + t('planTitle') + '</h1>';
+  if (!steps.length) html += '<div class="card center"><p style="font-size:2.5rem;margin:0">🗺</p><p>' + t('planEmpty') + '</p>' +
+    '<button class="btn" onclick="startQuiz()">' + t('start') + '</button><button class="btn ghost" onclick="go(\'explore\')">🧭 ' + t('tabs').explore + '</button></div>';
+  var a = load('answers', {});
+  var interest = [].concat(a.interest || [])[0];
+  steps.forEach(function (s, i) {
+    var org = orgById(s.org); if (!org) return;
+    var msg = t('msg').replace('{g}', a.grade || '…').replace('{i}', interest ? L(TAGS[interest]) : '…');
+    html += '<div class="card"><div class="step">' +
+      '<button class="check ' + (s.done ? 'on' : '') + '" onclick="toggleDone(' + i + ')">' + (s.done ? '✓' : '') + '</button>' +
+      '<div style="flex:1;min-width:0"><h3 class="' + (s.done ? 'done-text' : '') + '" style="margin:2px 0 4px">' + org.icon + ' ' + esc(L(org.name)) + '</h3>' +
+      '<div class="action">👉 ' + esc(L(org.action)) + '</div>' +
+      '<label>' + t('when') + '<input type="date" value="' + esc(s.date) + '" onchange="setDate(' + i + ',this.value)"></label>' +
+      (s.date ? '<button class="btn sm soft" onclick="calendar(' + i + ')">' + t('remind') + '</button>' : '') +
+      '<details><summary>' + t('ask') + '</summary><ol class="small">' + L(org.ask).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
+        '<p class="small">📞 ' + esc(org.contact) + '</p>' +
+        '<p class="small"><b>' + t('msgTitle') + '</b></p><p class="small">' + esc(msg) + '</p>' +
+        '<button class="btn sm soft" onclick="copyMsg(' + i + ')">📋 ' + t('copy') + '</button></details>' +
+      '<div class="row">' + (s.done ? '' : '<button class="btn sm ok" onclick="toggleDone(' + i + ')">✓ ' + t('markDone') + '</button>') +
+      '<button class="btn sm soft" style="flex:0 0 auto" onclick="removeStep(' + i + ')">' + t('remove') + '</button></div>' +
+      '</div></div></div>';
+  });
+  html += '<h3>🏆 ' + t('badges') + '</h3>' + badgesHtml();
   return html;
 }
 
-function saveDate(v) {
-  var plan = getPlan(); plan.date = v;
-  localStorage.setItem('orda_plan', JSON.stringify(plan));
+function copyMsg(i) {
+  var a = load('answers', {}); var interest = [].concat(a.interest || [])[0];
+  copyText(t('msg').replace('{g}', a.grade || '…').replace('{i}', interest ? L(TAGS[interest]) : '…'));
+}
+function setDate(i, v) { var s = load('steps', []); s[i].date = v; save('steps', s); render(); }
+function removeStep(i) { var s = load('steps', []); s.splice(i, 1); save('steps', s); render(); }
+function toggleDone(i) {
+  var s = load('steps', []); s[i].done = !s[i].done; save('steps', s);
+  if (s[i].done) { track('done'); go('done'); } else render();
 }
 
-function copyMsg(btn) {
-  var box = document.getElementById('msg');
-  box.select();
-  try { document.execCommand('copy'); btn.textContent = t('copied'); } catch (e) { /* старые телефоны: выделенный текст можно скопировать вручную */ }
+// Напоминание: создаём файл календаря .ics прямо в телефоне (без интернета)
+function calendar(i) {
+  var s = load('steps', [])[i]; var org = orgById(s.org);
+  var d = s.date.replace(/-/g, '');
+  var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Orda//KZ', 'BEGIN:VEVENT',
+    'UID:' + d + '-' + org.id + '@orda', 'DTSTAMP:' + d + 'T090000Z',
+    'DTSTART;VALUE=DATE:' + d, 'SUMMARY:Orda: ' + L(org.name), 'DESCRIPTION:' + L(org.action), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = 'orda-' + org.id + '.ics'; a.click();
 }
 
-function didIt() { track('done'); render('done'); }
+// Награды считаются из того, что уже есть в памяти телефона
+function badgesHtml() {
+  var steps = load('steps', []);
+  var done = steps.filter(function (s) { return s.done; }).length;
+  var w = load('weigh', { stay: [], leave: [] });
+  var list = [
+    ['🧩', t('bFirst'), !!load('answers', null)],
+    ['🗺', t('bPlan'), steps.length > 0],
+    ['🚶', t('bAction'), done > 0],
+    ['⭐', t('bFav'), load('fav', []).length >= 3],
+    ['🧠', t('bWeigh'), w.stay.length + w.leave.length >= 4],
+    ['🏅', t('bTriple'), done >= 3]
+  ];
+  return '<div class="badges">' + list.map(function (b) {
+    return '<div class="bdg ' + (b[2] ? 'on' : '') + '"><span>' + b[0] + '</span>' + b[1] + '</div>';
+  }).join('') + '</div>';
+}
 
 function doneScreen() {
-  return '<h1>🎉</h1><h2>' + t('doneTitle') + '</h2>' +
-    '<p>' + t('helped') + '</p>' +
-    '<div id="fb">' +
-    '<button class="opt" onclick="feedback(\'yes\')">' + t('yes') + '</button>' +
-    '<button class="opt" onclick="feedback(\'partly\')">' + t('partly') + '</button>' +
-    '<button class="opt" onclick="feedback(\'no\')">' + t('no') + '</button></div>' +
-    '<button class="ghost" onclick="startQuiz()">' + t('another') + '</button>';
+  return '<div class="card center"><p style="font-size:3rem;margin:0">🎉</p><h2>' + t('doneTitle') + '</h2>' +
+    '<p>' + t('helped') + '</p><div id="fb" class="row">' +
+    ['yes', 'partly', 'no'].map(function (v) { return '<button class="btn soft" onclick="feedback(\'' + v + '\')">' + t(v) + '</button>'; }).join('') +
+    '</div></div><button class="btn" onclick="go(\'plan\')">✅ ' + t('tabs').plan + '</button>' +
+    '<h3>🏆 ' + t('badges') + '</h3>' + badgesHtml();
 }
+function feedback(v) { track('helped_' + v); document.getElementById('fb').innerHTML = '<p>' + t('thanks') + '</p>'; }
 
-function feedback(v) {
-  track('helped_' + v);
-  document.getElementById('fb').innerHTML = '<p>' + t('thanks') + '</p>';
+// ================= 10. ВЗВЕСИТЬ РЕШЕНИЕ =================
+// Пользователь пишет свои причины. Хранится: { stay: [{t:'текст', w:2}], leave: [...] }
+function weighScreen() {
+  var w = load('weigh', { stay: [], leave: [] });
+  var sum = function (arr) { return arr.reduce(function (a, b) { return a + b.w; }, 0); };
+  var s = sum(w.stay), l = sum(w.leave);
+  var pct = s + l ? Math.round(s / (s + l) * 100) : 50;
+  var verdict = s === l ? t('scaleEven') : (s > l ? t('scaleStay') : t('scaleLeave'));
+  function col(side, title, ideas) {
+    return '<div class="wcol"><h3>' + title + ' · ' + sum(w[side]) + '</h3>' +
+      w[side].map(function (it, i) {
+        return '<div class="witem"><span>' + esc(it.t) + ' <b>' + '●'.repeat(it.w) + '</b></span><button onclick="delItem(\'' + side + '\',' + i + ')">✕</button></div>';
+      }).join('') +
+      '<p class="small">' + t('ideas') + '</p><div class="tags">' + ideas.map(function (x, i) {
+        return '<button class="tag" onclick="addIdea(\'' + side + '\',' + i + ')">+ ' + esc(x) + '</button>';
+      }).join('') + '</div></div>';
+  }
+  return '<h1>' + t('weighTitle') + '</h1><p class="small">' + t('weighSub') + '</p>' +
+    '<div class="card"><b>' + verdict + '</b><div class="scale"><div style="width:' + pct + '%"></div></div>' +
+    '<div class="row small"><span>🏡 ' + pct + '%</span><span style="text-align:right">✈️ ' + (100 - pct) + '%</span></div></div>' +
+    '<div class="card"><input id="witem" maxlength="60" placeholder="' + t('placeholder') + '">' +
+      '<label>' + t('imp') + ': <select id="wimp"><option>1</option><option selected>2</option><option>3</option></select></label>' +
+      '<div class="row"><button class="btn sm" style="background:var(--stay)" onclick="addFromInput(\'stay\')">+ ' + t('stayCol') + '</button>' +
+      '<button class="btn sm" style="background:var(--leave)" onclick="addFromInput(\'leave\')">+ ' + t('leaveCol') + '</button></div></div>' +
+    '<div class="weigh">' + col('stay', t('stayCol'), T[lang].ideasStay) + col('leave', t('leaveCol'), T[lang].ideasLeave) + '</div>' +
+    '<p class="warnbox">💡 ' + t('weighHint') + '</p>';
 }
+function addItem(side, text, weight) {
+  if (!text) return;
+  var w = load('weigh', { stay: [], leave: [] });
+  w[side].push({ t: text.slice(0, 60), w: weight }); save('weigh', w); render();
+}
+function addIdea(side, i) { addItem(side, T[lang][side === 'stay' ? 'ideasStay' : 'ideasLeave'][i], 2); }
+function addFromInput(side) {
+  addItem(side, document.getElementById('witem').value.trim(), +document.getElementById('wimp').value);
+}
+function delItem(side, i) { var w = load('weigh', { stay: [], leave: [] }); w[side].splice(i, 1); save('weigh', w); render(); }
 
-// ---------- Скрытый экран для команды: /#stats ----------
-// Показывает анонимные счётчики с этого телефона (для журнала тестирования).
+// ================= 11. СКРЫТЫЙ ЭКРАН ДЛЯ КОМАНДЫ: адрес/#stats =================
 function statsScreen() {
-  var s = JSON.parse(localStorage.getItem('orda_stats') || '{}');
-  app.innerHTML = '<h1>Stats (этот телефон)</h1><pre>' + esc(JSON.stringify(s, null, 2)) + '</pre>' +
-    '<p class="small">started — начали анкету, finished — дошли до совета, planned — выбрали шаг, done — сделали шаг, helped_* — ответ «стало ли понятнее».</p>' +
-    '<button onclick="localStorage.removeItem(\'orda_stats\');statsScreen()">Обнулить</button>' +
-    '<button class="ghost" onclick="location.hash=\'\';render(\'start\')">←</button>';
+  document.getElementById('tabs').style.display = 'none';
+  app.innerHTML = '<h1>Stats</h1><pre>' + esc(JSON.stringify(load('stats', {}), null, 2)) + '</pre>' +
+    '<p class="small">started — начали тест, finished — дошли до совета, planned — добавили шаг, done — отметили шаг сделанным, helped_* — «стало ли понятнее». Метрика = done / finished.</p>' +
+    '<button class="btn soft" onclick="localStorage.removeItem(\'orda_stats\');statsScreen()">Reset</button>' +
+    '<button class="btn" onclick="location.hash=\'\';go(\'home\')">←</button>';
 }
 
-// ---------- Запуск ----------
-document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
-if (location.hash === '#stats') statsScreen(); else render('start');
-
-// Офлайн-режим: после первого открытия приложение работает без интернета
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(function () {});
-}
+// ================= 12. ЗАПУСК =================
+if (location.hash === '#stats') statsScreen(); else render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
