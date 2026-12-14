@@ -28,6 +28,9 @@ const T = {
     how1: 'Ответь на 15 вопросов', how2: 'Получи совет', how3: 'Выбери реальное место в Караганде', how4: 'Сходи и отметь шаг',
     orgsCount: 'мест в каталоге', doneCount: 'шагов сделано',
     tabs: { home: 'Главная', stats: 'Аналитика', explore: 'Места', info: 'Новости', plan: 'План', weigh: 'Взвесить' },
+    fbH: '⭐ Оцени Orda', fbClear: 'Было ли понятно?', fbStep: 'Сделаешь реальный шаг?', fbRate: 'Оценка', fbSend: 'Отправить отзыв', fbSent: 'Спасибо! Отзыв отправлен анонимно.', fbOffline: 'Нет интернета — отзыв сохранён и отправится позже.',
+    fbNote: '🔒 Отзыв анонимный: отправляются только эти ответы, тип теста и результат. Без имени, телефона и школы. Отправляя, ты соглашаешься передать их команде Orda.',
+    fbYes: 'Да', fbPartly: 'Немного', fbNo: 'Нет',
     todoH: '📝 Твой чек-лист подготовки', todoNone: 'Отлично — по ответам ты хорошо подготовлен(а)!',
     anTitle: 'Карагандинская область: какие специалисты нужны?', anBadge: 'Официальная статистика · Карагандинская область', anSub: 'Зарплаты, безработица, рост отраслей и дефицитные профессии. У каждой цифры — период и источник [n].',
     payH: 'Средняя зарплата по отраслям', payNote: 'Отрасли — данные по всему Казахстану, II кв. 2026. Линия — среднее по Карагандинской области за тот же период.', demandH: 'Где области нужны люди', scarceH: 'Дефицитные профессии в области', newSpecH: 'Новые специальности в колледжах (2026)', factsH: 'Факты из реальных событий', srcH: 'Источники', anYou: 'Что это значит для тебя: если тебе интересны техника, энергетика, строительство или медицина — в области таких специалистов ищут. Проверь своё направление в тестах.',
@@ -81,6 +84,9 @@ const T = {
     how1: '15 сұраққа жауап бер', how2: 'Кеңес ал', how3: 'Қарағандыдан нақты орын таңда', how4: 'Барып, қадамды белгіле',
     orgsCount: 'каталогтағы орын', doneCount: 'қадам орындалды',
     tabs: { home: 'Басты', stats: 'Аналитика', explore: 'Орындар', info: 'Жаңалық', plan: 'Жоспар', weigh: 'Салмақта' },
+    fbH: '⭐ Orda-ны бағала', fbClear: 'Түсінікті болды ма?', fbStep: 'Нақты қадам жасайсың ба?', fbRate: 'Баға', fbSend: 'Пікір жіберу', fbSent: 'Рахмет! Пікір анонимді жіберілді.', fbOffline: 'Интернет жоқ — пікір сақталды, кейін жіберіледі.',
+    fbNote: '🔒 Пікір анонимді: тек осы жауаптар, тест түрі және нәтиже жіберіледі. Атың, телефоның, мектебің жоқ. Жіберу арқылы оларды Orda командасына беруге келісесің.',
+    fbYes: 'Иә', fbPartly: 'Аздап', fbNo: 'Жоқ',
     todoH: '📝 Сенің дайындық тізімің', todoNone: 'Керемет — жауаптарың бойынша сен жақсы дайынсың!',
     anTitle: 'Қарағанды облысына қандай мамандар керек?', anBadge: 'Ресми статистика · Қарағанды облысы', anSub: 'Жалақы, жұмыссыздық, салалардың өсуі және тапшы мамандықтар. Әр санның кезеңі мен дереккөзі бар [n].',
     payH: 'Салалар бойынша орташа жалақы', payNote: 'Салалар — бүкіл Қазақстан бойынша деректер, 2026 ж. II тоқсан. Сызық — сол кезеңдегі Қарағанды облысы бойынша орташа.', demandH: 'Облысқа қай салада адам керек', scarceH: 'Облыстағы тапшы мамандықтар', newSpecH: 'Колледждердегі жаңа мамандықтар (2026)', factsH: 'Нақты оқиғалардан фактілер', srcH: 'Дереккөздер', anYou: 'Бұл саған не береді: егер саған техника, энергетика, құрылыс немесе медицина қызық болса — облыс мұндай мамандарды іздеуде. Өз бағытыңды тесттерде тексер.',
@@ -124,6 +130,16 @@ const T = {
     ideasLeave: ['Керекті мамандық мұнда жоқ', 'Үлкен қала тәжірибесі керек', 'Шетелде оқығым келеді', 'Басқа қалада грант алдым'],
     dark: 'Тақырып'
   }
+};
+
+// ================= 1б. АНОНИМНЫЙ ОТЗЫВ → GOOGLE ФОРМА =================
+// После каждого теста можно отправить отзыв. Он уходит в Google Форму команды,
+// а ответы собираются в Google Таблицу — это измерение нашей метрики.
+// Отправляем ТОЛЬКО: понятно ли было, сделает ли шаг, оценку 1–5, тип теста и результат.
+// Никаких имён, телефонов, школы. entry.* — номера вопросов в форме.
+const FEEDBACK = {
+  url: 'https://docs.google.com/forms/d/e/1FAIpQLSecX3PyJFa8f-3JU8mMyJa-4KmgbEiSXPAoVcarYaqPI-rVuA/formResponse',
+  entry: { clear: '', step: '', rating: '', test: '', result: '' } // заполняется после настройки формы
 };
 
 // ================= 2. СОСТОЯНИЕ И ХРАНИЛИЩЕ =================
@@ -240,7 +256,7 @@ function testCard(id, em, title, sub) {
 // id: 'main' (остаться/уехать), 'kz' (вузы Казахстана), 'world' (учёба в мире)
 function startQuiz(id) {
   quizId = typeof id === 'string' ? id : 'main';
-  answers = {}; qIndex = 0;
+  answers = {}; qIndex = 0; fb = {};
   track(quizId === 'main' ? 'started' : 'started_' + quizId);
   go('quiz');
 }
@@ -299,6 +315,7 @@ function resultScreen() {
   html += todoBlock(QUIZZES.main, answers);
   html += '<h3>' + t('pickOne') + '</h3>';
   r.orgs.forEach(function (org) { html += orgCard(org, true); });
+  html += feedbackBlock('main', T.ru.paths[r.path].n);
   html += '<button class="btn ghost" onclick="shareResult(\'' + r.path + '\')">📤 ' + t('share') + '</button>' +
     '<button class="btn soft" onclick="startQuiz()">↻ ' + t('again') + '</button>';
   return html;
@@ -332,6 +349,50 @@ function abroadCard(p) {
     '<p>' + esc(L(p.what)) + '</p><div class="action">📅 ' + esc(L(p.when)) + '</div>' +
     '<p class="small">🔗 <a href="' + esc(p.source) + '" target="_blank" rel="noopener">' + t('source') + '</a> · ' + t('checked') + ' 14.12.2026</p></div>';
 }
+// ---------- Блок отзыва ----------
+var fb = {};  // ответы отзыва: { clear, step, rating, test, result }
+function feedbackBlock(test, result) {
+  if (!FEEDBACK.entry.clear) return ''; // форма ещё не настроена — блок не показываем
+  fb.test = test; fb.result = result;
+  function chips(key, opts) {
+    return '<div class="tags">' + opts.map(function (o) {
+      return '<button class="chip ' + (fb[key] === o[0] ? 'on' : '') + '" onclick="fbSet(\'' + key + '\',\'' + o[0] + '\')">' + o[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  if (fb.sent === test + result) return '<div class="card center"><p>' + t('fbSent') + '</p></div>';
+  return '<div class="card" id="fbbox"><h3>' + t('fbH') + '</h3>' +
+    '<p class="small"><b>' + t('fbClear') + '</b></p>' + chips('clear', [['Да', t('fbYes')], ['Немного', t('fbPartly')], ['Нет', t('fbNo')]]) +
+    '<p class="small"><b>' + t('fbStep') + '</b></p>' + chips('step', [['Да', t('fbYes')], ['Нет', t('fbNo')]]) +
+    '<p class="small"><b>' + t('fbRate') + '</b></p>' + chips('rating', [['1', '1 ⭐'], ['2', '2 ⭐'], ['3', '3 ⭐'], ['4', '4 ⭐'], ['5', '5 ⭐']]) +
+    '<button class="btn" ' + (fb.clear && fb.step && fb.rating ? '' : 'disabled') + ' onclick="fbSend()">📨 ' + t('fbSend') + '</button>' +
+    '<p class="small">' + t('fbNote') + '</p></div>';
+}
+function fbSet(key, v) { fb[key] = v; var y = window.scrollY; render(); window.scrollTo(0, y); }
+
+// Отправка в Google Форму. mode 'no-cors' — ответ формы мы не читаем, только отправляем.
+function fbPost(item) {
+  var body = new URLSearchParams();
+  Object.keys(FEEDBACK.entry).forEach(function (k) {
+    if (FEEDBACK.entry[k]) body.append('entry.' + FEEDBACK.entry[k], item[k]);
+  });
+  return fetch(FEEDBACK.url, { method: 'POST', mode: 'no-cors', body: body });
+}
+function fbSend() {
+  var item = { clear: fb.clear, step: fb.step, rating: fb.rating, test: fb.test, result: fb.result };
+  track('feedback_' + fb.test);
+  fbPost(item).then(function () { toast(t('fbSent')); }).catch(function () {
+    var q = load('fbqueue', []); q.push(item); save('fbqueue', q); toast(t('fbOffline')); // нет сети — отправим потом
+  });
+  fb.sent = fb.test + fb.result; fb.clear = fb.step = fb.rating = '';
+  var y = window.scrollY; render(); window.scrollTo(0, y);
+}
+// При запуске пробуем отправить отзывы, которые не ушли из-за интернета
+function fbFlush() {
+  var q = load('fbqueue', []); if (!q.length || !navigator.onLine) return;
+  save('fbqueue', []);
+  q.forEach(function (item) { fbPost(item).catch(function () { var r = load('fbqueue', []); r.push(item); save('fbqueue', r); }); });
+}
+
 // Чек-лист подготовки из ответов «нет / не знаю» (см. collectTodos в quiz.js)
 function todoBlock(qs, a) {
   var todos = collectTodos(qs, a);
@@ -349,6 +410,7 @@ function resKzScreen() {
     list.map(uniCard).join('') +
     todoBlock(QUIZ_KZ, answers) +
     localStepBlock(['kartu']) +
+    feedbackBlock('kz', list.map(function (u) { return u.id; }).join(', ')) +
     '<button class="btn soft" onclick="startQuiz(\'kz\')">↻ ' + t('again') + '</button>';
 }
 function resWorldScreen() {
@@ -357,6 +419,7 @@ function resWorldScreen() {
     list.map(abroadCard).join('') +
     todoBlock(QUIZ_WORLD, answers) +
     localStepBlock(['yrc']) +
+    feedbackBlock('world', list.map(function (p) { return p.id; }).join(', ')) +
     '<button class="btn soft" onclick="startQuiz(\'world\')">↻ ' + t('again') + '</button>';
 }
 
@@ -606,5 +669,6 @@ function statsScreen() {
 }
 
 // ================= 12. ЗАПУСК =================
+fbFlush();
 if (location.hash === '#stats') statsScreen(); else render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
