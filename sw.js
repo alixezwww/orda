@@ -1,7 +1,7 @@
 // Service Worker: сохраняет файлы приложения в телефоне,
 // чтобы при повторном открытии оно работало без интернета.
-var CACHE = 'orda-v3';
-var FILES = ['./', 'index.html', 'style.css?v=2', 'data.js?v=2', 'quiz.js?v=2', 'ui.js?v=2', 'manifest.json'];
+var CACHE = 'orda-v4';
+var FILES = ['./', 'index.html', 'style.css?v=3', 'data.js?v=3', 'quiz.js?v=3', 'ui.js?v=3', 'manifest.json'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));

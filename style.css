@@ -149,3 +149,10 @@ nav.tabs button.on { color: var(--brand); font-weight: 700; }
 .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: .9rem; z-index: 20; animation: fade .2s; }
 .warnbox { background: rgba(245, 159, 0, .12); border-left: 4px solid var(--warn); padding: 10px 12px; border-radius: 10px; font-size: .92rem; }
 pre { background: var(--card); padding: 10px; border-radius: 10px; overflow: auto; }
+
+/* ---------- Новости ---------- */
+a.card.news { display: block; text-decoration: none; color: var(--text); }
+a.card.news h3 { margin: 4px 0; }
+a.card.news .link { color: var(--brand); }
+.right { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.right .age { flex: 0 0 48px; text-align: center; background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; border-radius: 10px; padding: 6px 0; }

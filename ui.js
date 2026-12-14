@@ -6,6 +6,7 @@
  * Вкладки нижнего меню:
  *   home    - главная: старт теста, мой прогресс
  *   explore - каталог всех возможностей Караганды (поиск, фильтры, ★)
+ *   info    - новости из официальных источников, права подростка на работу, полезные сайты
  *   plan    - мой план: до 3 шагов, дата, напоминание в календарь, награды
  *   weigh   - «взвесить решение»: свои причины остаться / уехать
  * Отдельные экраны: quiz (вопросы), result (совет), done, stats (для команды).
@@ -25,7 +26,9 @@ const T = {
     how: 'Как это работает',
     how1: 'Ответь на 8 вопросов', how2: 'Получи совет', how3: 'Выбери реальное место в Караганде', how4: 'Сходи и отметь шаг',
     orgsCount: 'мест в каталоге', doneCount: 'шагов сделано',
-    tabs: { home: 'Главная', explore: 'Места', plan: 'План', weigh: 'Взвесить' },
+    tabs: { home: 'Главная', explore: 'Места', info: 'Новости', plan: 'План', weigh: 'Взвесить' },
+    infoTitle: 'Новости и полезное', infoSub: 'Подборка новостей из официальных источников. У каждой — дата и ссылка. Проверено: ',
+    newsH: '📰 Новости Караганды', rightsH: '⚖️ Можно ли мне работать?', rightsSrc: 'Трудовой кодекс РК, статья 31', linksH: '🔗 Полезные сайты', readMore: 'Источник', latest: 'Последние новости', allNews: 'Все новости',
     q: 'Вопрос', of: 'из', next: 'Дальше', back: 'Назад', pick2: 'выбери до 2',
     resultTitle: 'Твой результат',
     paths: {
@@ -68,7 +71,9 @@ const T = {
     how: 'Бұл қалай жұмыс істейді',
     how1: '8 сұраққа жауап бер', how2: 'Кеңес ал', how3: 'Қарағандыдан нақты орын таңда', how4: 'Барып, қадамды белгіле',
     orgsCount: 'каталогтағы орын', doneCount: 'қадам орындалды',
-    tabs: { home: 'Басты', explore: 'Орындар', plan: 'Жоспар', weigh: 'Салмақта' },
+    tabs: { home: 'Басты', explore: 'Орындар', info: 'Жаңалық', plan: 'Жоспар', weigh: 'Салмақта' },
+    infoTitle: 'Жаңалықтар және пайдалы ақпарат', infoSub: 'Ресми дереккөздерден жиналған жаңалықтар. Әрқайсысында күні мен сілтемесі бар. Тексерілді: ',
+    newsH: '📰 Қарағанды жаңалықтары', rightsH: '⚖️ Маған жұмыс істеуге бола ма?', rightsSrc: 'ҚР Еңбек кодексі, 31-бап', linksH: '🔗 Пайдалы сайттар', readMore: 'Дереккөз', latest: 'Соңғы жаңалықтар', allNews: 'Барлық жаңалықтар',
     q: 'Сұрақ', of: '/', next: 'Әрі қарай', back: 'Артқа', pick2: '2-ге дейін таңда',
     resultTitle: 'Сенің нәтижең',
     paths: {
@@ -151,6 +156,7 @@ function render() {
   if (screen === 'explore') html += exploreScreen();
   if (screen === 'plan')    html += planScreen();
   if (screen === 'weigh')   html += weighScreen();
+  if (screen === 'info')    html += infoScreen();
   if (screen === 'done')    html += doneScreen();
   html += '</div>';
   app.innerHTML = html;
@@ -172,7 +178,7 @@ function renderTabs() {
   var nav = document.getElementById('tabs');
   if (screen === 'quiz') { nav.style.display = 'none'; return; }
   nav.style.display = '';
-  var items = [['home', '🏠'], ['explore', '🧭'], ['plan', '✅'], ['weigh', '⚖️']];
+  var items = [['home', '🏠'], ['explore', '🧭'], ['info', '📰'], ['plan', '✅'], ['weigh', '⚖️']];
   var active = screen === 'result' ? 'home' : (screen === 'done' ? 'plan' : screen);
   nav.innerHTML = '<div class="in">' + items.map(function (it) {
     return '<button class="' + (active === it[0] ? 'on' : '') + '" onclick="go(\'' + it[0] + '\')"><span>' + it[1] + '</span>' + T[lang].tabs[it[0]] + '</button>';
@@ -194,6 +200,8 @@ function homeScreen() {
       '<div class="tile" onclick="go(\'explore\')"><span class="ic">🧭</span><b>' + ORGS.length + '</b><span class="small">' + t('orgsCount') + '</span></div>' +
       '<div class="tile" onclick="go(\'plan\')"><span class="ic">✅</span><b>' + done + ' / ' + steps.length + '</b><span class="small">' + t('doneCount') + '</span></div>' +
     '</div>' +
+    '<h3>' + t('latest') + '</h3>' + NEWS.slice(0, 2).map(newsCard).join('') +
+    '<button class="btn soft" onclick="go(\'info\')">📰 ' + t('allNews') + ' →</button>' +
     '<div class="card"><h3>' + t('how') + '</h3>' +
       ['how1', 'how2', 'how3', 'how4'].map(function (k, i) { return '<p>' + ['1️⃣', '2️⃣', '3️⃣', '4️⃣'][i] + ' ' + t(k) + '</p>'; }).join('') +
     '</div>' +
@@ -456,6 +464,25 @@ function addFromInput(side) {
   addItem(side, document.getElementById('witem').value.trim(), +document.getElementById('wimp').value);
 }
 function delItem(side, i) { var w = load('weigh', { stay: [], leave: [] }); w[side].splice(i, 1); save('weigh', w); render(); }
+
+// ================= 10б. НОВОСТИ И ПОЛЕЗНОЕ =================
+// Данные берутся из data.js: NEWS, RIGHTS, LINKS
+function fmtDate(d) { var p = d.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+function newsCard(n) {
+  return '<a class="card news" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
+    '<span class="small">' + fmtDate(n.date) + ' · ' + esc(n.src) + '</span>' +
+    '<h3>' + esc(L(n.t)) + '</h3><p>' + esc(L(n.s)) + '</p><span class="small link">' + t('readMore') + ' ↗</span></a>';
+}
+function infoScreen() {
+  return '<h1>' + t('infoTitle') + '</h1><p class="small">' + t('infoSub') + fmtDate(NEWS_CHECKED) + '</p>' +
+    '<h3>' + t('rightsH') + '</h3><div class="card">' + RIGHTS.items.map(function (r) {
+      return '<div class="right"><b class="age">' + r.age + '</b><span>' + esc(L(r)) + '</span></div>';
+    }).join('') + '<p class="small">🔗 <a href="' + RIGHTS.url + '" target="_blank" rel="noopener">' + t('rightsSrc') + '</a></p></div>' +
+    '<h3>' + t('newsH') + '</h3>' + NEWS.map(newsCard).join('') +
+    '<h3>' + t('linksH') + '</h3><div class="card">' + LINKS.map(function (l) {
+      return '<p><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + l.em + ' ' + esc(L(l)) + ' ↗</a></p>';
+    }).join('') + '</div>';
+}
 
 // ================= 11. СКРЫТЫЙ ЭКРАН ДЛЯ КОМАНДЫ: адрес/#stats =================
 function statsScreen() {
