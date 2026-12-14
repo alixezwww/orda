@@ -5,6 +5,7 @@
  *
  * Вкладки нижнего меню:
  *   home    - главная: 3 теста (остаться/уехать, учёба в Казахстане, учёба в мире), прогресс
+ *   stats   - аналитика: зарплаты, безработица, рост отраслей, дефицитные профессии (со сносками)
  *   explore - каталог всех возможностей Караганды (поиск, фильтры, ★)
  *   info    - новости из официальных источников, права подростка на работу, полезные сайты
  *   plan    - мой план: до 3 шагов, дата, напоминание в календарь, награды
@@ -21,13 +22,16 @@ const T = {
     tagline: 'Остаться, уехать учиться и вернуться — или уехать? Узнай, что реально есть в Караганде, и сделай один настоящий шаг.',
     title: 'Остаться в Караганде или уехать?',
     badge: 'Для 9–11 класса · Караганда',
-    start: 'Пройти тест · 2 минуты', again: 'Пройти тест заново', seeResult: 'Мой последний результат',
+    start: 'Пройти тест · 15 вопросов', again: 'Пройти тест заново', seeResult: 'Мой последний результат',
     privacy: 'Без регистрации. Мы не спрашиваем имя, телефон и школу. Всё хранится только в твоём телефоне.',
     how: 'Как это работает',
-    how1: 'Ответь на 8 вопросов', how2: 'Получи совет', how3: 'Выбери реальное место в Караганде', how4: 'Сходи и отметь шаг',
+    how1: 'Ответь на 15 вопросов', how2: 'Получи совет', how3: 'Выбери реальное место в Караганде', how4: 'Сходи и отметь шаг',
     orgsCount: 'мест в каталоге', doneCount: 'шагов сделано',
-    tabs: { home: 'Главная', explore: 'Места', info: 'Новости', plan: 'План', weigh: 'Взвесить' },
-    testsH: '🎯 Ещё два теста: куда поступать', testKz: 'Учёба в Казахстане', testKzSub: '4 вопроса · вузы Караганды, Астаны, Алматы', testWorld: 'Учёба в мире', testWorldSub: '4 вопроса · гранты и бесплатное обучение за рубежом',
+    tabs: { home: 'Главная', stats: 'Аналитика', explore: 'Места', info: 'Новости', plan: 'План', weigh: 'Взвесить' },
+    todoH: '📝 Твой чек-лист подготовки', todoNone: 'Отлично — по ответам ты хорошо подготовлен(а)!',
+    anTitle: 'Карагандинская область: какие специалисты нужны?', anBadge: 'Официальная статистика · Карагандинская область', anSub: 'Зарплаты, безработица, рост отраслей и дефицитные профессии. У каждой цифры — период и источник [n].',
+    payH: 'Средняя зарплата по отраслям', payNote: 'Отрасли — данные по всему Казахстану, II кв. 2026. Линия — среднее по Карагандинской области за тот же период.', demandH: 'Где области нужны люди', scarceH: 'Дефицитные профессии в области', newSpecH: 'Новые специальности в колледжах (2026)', factsH: 'Факты из реальных событий', srcH: 'Источники', anYou: 'Что это значит для тебя: если тебе интересны техника, энергетика, строительство или медицина — в области таких специалистов ищут. Проверь своё направление в тестах.',
+    testsH: '🎯 Ещё два теста: куда поступать', testKz: 'Учёба в Казахстане', testKzSub: '15 вопросов · вузы Караганды, Астаны, Алматы', testWorld: 'Учёба в мире', testWorldSub: '15 вопросов · гранты и бесплатное обучение за рубежом',
     resKzTitle: 'Вузы Казахстана для тебя', resKzSub: 'Подборка по твоим ответам. У каждого вуза — проверенный факт и ссылка. Баллы и гранты меняются каждый год — проверяй на сайте вуза.',
     resWorldTitle: 'Учёба в мире для тебя', resWorldSub: 'Программы и гранты, доступные гражданам Казахстана. Сроки — по официальным сайтам, проверяй их перед подачей.',
     fullSch: '🎟 Грант / стипендия', freeTuition: '🆓 Бесплатное обучение',
@@ -71,13 +75,16 @@ const T = {
     tagline: 'Қалу, оқуға кетіп оралу — әлде кету? Қарағандыда шын мәнінде не бар екенін біліп, бір нақты қадам жаса.',
     title: 'Қарағандыда қалу ма, кету ме?',
     badge: '9–11 сыныпқа · Қарағанды',
-    start: 'Тест тапсыру · 2 минут', again: 'Тестті қайта өту', seeResult: 'Соңғы нәтижем',
+    start: 'Тест тапсыру · 15 сұрақ', again: 'Тестті қайта өту', seeResult: 'Соңғы нәтижем',
     privacy: 'Тіркеусіз. Атыңды, телефоныңды, мектебіңді сұрамаймыз. Бәрі тек сенің телефоныңда сақталады.',
     how: 'Бұл қалай жұмыс істейді',
-    how1: '8 сұраққа жауап бер', how2: 'Кеңес ал', how3: 'Қарағандыдан нақты орын таңда', how4: 'Барып, қадамды белгіле',
+    how1: '15 сұраққа жауап бер', how2: 'Кеңес ал', how3: 'Қарағандыдан нақты орын таңда', how4: 'Барып, қадамды белгіле',
     orgsCount: 'каталогтағы орын', doneCount: 'қадам орындалды',
-    tabs: { home: 'Басты', explore: 'Орындар', info: 'Жаңалық', plan: 'Жоспар', weigh: 'Салмақта' },
-    testsH: '🎯 Тағы екі тест: қайда түсу керек', testKz: 'Қазақстанда оқу', testKzSub: '4 сұрақ · Қарағанды, Астана, Алматы ЖОО-лары', testWorld: 'Әлемде оқу', testWorldSub: '4 сұрақ · шетелдегі гранттар мен тегін оқу',
+    tabs: { home: 'Басты', stats: 'Аналитика', explore: 'Орындар', info: 'Жаңалық', plan: 'Жоспар', weigh: 'Салмақта' },
+    todoH: '📝 Сенің дайындық тізімің', todoNone: 'Керемет — жауаптарың бойынша сен жақсы дайынсың!',
+    anTitle: 'Қарағанды облысына қандай мамандар керек?', anBadge: 'Ресми статистика · Қарағанды облысы', anSub: 'Жалақы, жұмыссыздық, салалардың өсуі және тапшы мамандықтар. Әр санның кезеңі мен дереккөзі бар [n].',
+    payH: 'Салалар бойынша орташа жалақы', payNote: 'Салалар — бүкіл Қазақстан бойынша деректер, 2026 ж. II тоқсан. Сызық — сол кезеңдегі Қарағанды облысы бойынша орташа.', demandH: 'Облысқа қай салада адам керек', scarceH: 'Облыстағы тапшы мамандықтар', newSpecH: 'Колледждердегі жаңа мамандықтар (2026)', factsH: 'Нақты оқиғалардан фактілер', srcH: 'Дереккөздер', anYou: 'Бұл саған не береді: егер саған техника, энергетика, құрылыс немесе медицина қызық болса — облыс мұндай мамандарды іздеуде. Өз бағытыңды тесттерде тексер.',
+    testsH: '🎯 Тағы екі тест: қайда түсу керек', testKz: 'Қазақстанда оқу', testKzSub: '15 сұрақ · Қарағанды, Астана, Алматы ЖОО-лары', testWorld: 'Әлемде оқу', testWorldSub: '15 сұрақ · шетелдегі гранттар мен тегін оқу',
     resKzTitle: 'Саған лайық Қазақстан ЖОО-лары', resKzSub: 'Жауаптарың бойынша іріктеме. Әр ЖОО-ның тексерілген фактісі мен сілтемесі бар. Балдар мен гранттар жыл сайын өзгереді — ЖОО сайтынан тексер.',
     resWorldTitle: 'Саған лайық шетелде оқу', resWorldSub: 'Қазақстан азаматтарына қолжетімді бағдарламалар мен гранттар. Мерзімдер ресми сайттардан, тапсырар алдында тексер.',
     fullSch: '🎟 Грант / стипендия', freeTuition: '🆓 Тегін оқу',
@@ -168,6 +175,7 @@ function render() {
   if (screen === 'plan')    html += planScreen();
   if (screen === 'weigh')   html += weighScreen();
   if (screen === 'info')    html += infoScreen();
+  if (screen === 'stats')   html += analyticsScreen();
   if (screen === 'resKz')   html += resKzScreen();
   if (screen === 'resWorld') html += resWorldScreen();
   if (screen === 'done')    html += doneScreen();
@@ -191,7 +199,7 @@ function renderTabs() {
   var nav = document.getElementById('tabs');
   if (screen === 'quiz') { nav.style.display = 'none'; return; }
   nav.style.display = '';
-  var items = [['home', '🏠'], ['explore', '🧭'], ['info', '📰'], ['plan', '✅'], ['weigh', '⚖️']];
+  var items = [['home', '🏠'], ['stats', '📊'], ['explore', '🧭'], ['info', '📰'], ['plan', '✅'], ['weigh', '⚖️']];
   var active = { result: 'home', resKz: 'home', resWorld: 'home', done: 'plan' }[screen] || screen;
   nav.innerHTML = '<div class="in">' + items.map(function (it) {
     return '<button class="' + (active === it[0] ? 'on' : '') + '" onclick="go(\'' + it[0] + '\')"><span>' + it[1] + '</span>' + T[lang].tabs[it[0]] + '</button>';
@@ -288,6 +296,7 @@ function resultScreen() {
         '<div class="track"><div class="fill" style="width:' + r.percent[k] + '%;background:var(--' + k + ')"></div></div></div>';
     }).join('') + '<p class="small">' + t('pctNote') + '</p></div>';
   if (r.noExperience) html += '<p class="warnbox">💡 ' + t('noExp') + '</p>';
+  html += todoBlock(QUIZZES.main, answers);
   html += '<h3>' + t('pickOne') + '</h3>';
   r.orgs.forEach(function (org) { html += orgCard(org, true); });
   html += '<button class="btn ghost" onclick="shareResult(\'' + r.path + '\')">📤 ' + t('share') + '</button>' +
@@ -323,6 +332,13 @@ function abroadCard(p) {
     '<p>' + esc(L(p.what)) + '</p><div class="action">📅 ' + esc(L(p.when)) + '</div>' +
     '<p class="small">🔗 <a href="' + esc(p.source) + '" target="_blank" rel="noopener">' + t('source') + '</a> · ' + t('checked') + ' 14.12.2026</p></div>';
 }
+// Чек-лист подготовки из ответов «нет / не знаю» (см. collectTodos в quiz.js)
+function todoBlock(qs, a) {
+  var todos = collectTodos(qs, a);
+  return '<div class="card"><h3>' + t('todoH') + '</h3>' + (todos.length
+    ? '<ol>' + todos.map(function (x) { return '<li>' + esc(L(x)) + '</li>'; }).join('') + '</ol>'
+    : '<p>' + t('todoNone') + '</p>') + '</div>';
+}
 function localStepBlock(ids) {
   return '<h3>📍 ' + t('localStep') + '</h3><p class="small">' + t('localStepSub') + '</p>' +
     ids.map(function (id) { return orgCard(orgById(id), true); }).join('');
@@ -331,6 +347,7 @@ function resKzScreen() {
   var list = calcKz(answers);
   return '<h1>🇰🇿 ' + t('resKzTitle') + '</h1><p class="small">' + t('resKzSub') + '</p>' +
     list.map(uniCard).join('') +
+    todoBlock(QUIZ_KZ, answers) +
     localStepBlock(['kartu']) +
     '<button class="btn soft" onclick="startQuiz(\'kz\')">↻ ' + t('again') + '</button>';
 }
@@ -338,6 +355,7 @@ function resWorldScreen() {
   var list = calcWorld(answers);
   return '<h1>🌍 ' + t('resWorldTitle') + '</h1><p class="small">' + t('resWorldSub') + '</p>' +
     list.map(abroadCard).join('') +
+    todoBlock(QUIZ_WORLD, answers) +
     localStepBlock(['yrc']) +
     '<button class="btn soft" onclick="startQuiz(\'world\')">↻ ' + t('again') + '</button>';
 }
@@ -546,6 +564,35 @@ function infoScreen() {
     '<h3>' + t('newsH') + '</h3>' + NEWS.map(newsCard).join('') +
     '<h3>' + t('linksH') + '</h3><div class="card">' + LINKS.map(function (l) {
       return '<p><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + l.em + ' ' + esc(L(l)) + ' ↗</a></p>';
+    }).join('') + '</div>';
+}
+
+// ================= 10в. АНАЛИТИКА =================
+// Данные: KPI, SECTOR_PAY, DEMAND, SCARCE, NEW_SPEC, FACTS, SOURCES из data.js
+function sup(n) { return '<sup><a href="#src' + n + '" onclick="event.preventDefault();document.getElementById(\'src' + n + '\').scrollIntoView()">[' + n + ']</a></sup>'; }
+function money(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸'; }
+function analyticsScreen() {
+  var max = SECTOR_PAY.items[0].value;
+  var regPct = Math.round(SECTOR_PAY.region.value / max * 100);
+  return '<div class="anhead"><span class="badge2">● ' + t('anBadge') + '</span><h1>' + t('anTitle') + '</h1><p class="small">' + t('anSub') + '</p></div>' +
+    '<div class="grid2">' + KPI.map(function (k) {
+      return '<div class="tile kpi"><span class="ic">' + k.em + '</span><b>' + k.value + '</b><span>' + L(k) + '</span><span class="small">' + L(k.per) + sup(k.src) + '</span></div>';
+    }).join('') + '</div>' +
+    '<div class="card"><h3>' + t('payH') + sup(SECTOR_PAY.src) + '</h3>' +
+      SECTOR_PAY.items.map(function (it) {
+        return '<div class="pbar"><div class="lbl"><span>' + it.em + ' ' + L(it) + '</span><b>' + money(it.value) + '</b></div>' +
+          '<div class="track rel"><div class="fill" style="width:' + Math.round(it.value / max * 100) + '%;background:linear-gradient(90deg,var(--brand),var(--brand2))"></div><i class="mark" style="left:' + regPct + '%"></i></div></div>';
+      }).join('') +
+      '<p class="small">┃ ' + L(SECTOR_PAY.region) + ': <b>' + money(SECTOR_PAY.region.value) + '</b></p><p class="small">' + t('payNote') + '</p></div>' +
+    '<h3>' + t('demandH') + '</h3>' + DEMAND.map(function (d) {
+      return '<div class="card org"><div class="head"><div class="av">' + d.em + '</div><div><h3>' + L(d.h) + sup(d.src) + '</h3><p class="small" style="color:var(--text)">' + L(d.p) + '</p></div></div></div>';
+    }).join('') +
+    '<div class="card"><h3>' + t('scarceH') + sup(SCARCE.src) + '</h3><div class="tags">' + SCARCE[lang].map(function (x) { return '<span class="tag big">' + x + '</span>'; }).join('') + '</div></div>' +
+    '<div class="card"><h3>' + t('newSpecH') + sup(NEW_SPEC.src) + '</h3><div class="tags">' + NEW_SPEC[lang].map(function (x) { return '<span class="tag type big">' + x + '</span>'; }).join('') + '</div></div>' +
+    '<h3>' + t('factsH') + '</h3>' + FACTS.map(function (f) { return '<div class="card"><p>' + f.em + ' ' + L(f) + sup(f.src) + '</p></div>'; }).join('') +
+    '<p class="warnbox">💡 ' + t('anYou') + '</p>' +
+    '<h3>' + t('srcH') + '</h3><div class="card small">' + SOURCES.map(function (x) {
+      return '<p id="src' + x.n + '">[' + x.n + '] <a href="' + x.url + '" target="_blank" rel="noopener">' + L(x) + ' ↗</a></p>';
     }).join('') + '</div>';
 }
 

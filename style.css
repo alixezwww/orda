@@ -161,3 +161,16 @@ a.card.news .link { color: var(--brand); }
 .testcard .ic { font-size: 1.8rem; }
 .testcard div { flex: 1; }
 .testcard b { font-size: 1.05rem; }
+
+/* ---------- Аналитика ---------- */
+.anhead { text-align: center; padding: 6px 0; }
+.badge2 { display: inline-block; font-size: .78rem; padding: 5px 12px; border-radius: 999px; background: rgba(18,184,134,.12); color: var(--ok); }
+.kpi b { font-size: 1.35rem; margin: 4px 0; }
+.kpi span { display: block; }
+.track.rel { position: relative; overflow: visible; }
+.track.rel .fill { border-radius: 99px; }
+.mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); }
+sup a { text-decoration: none; font-size: .7rem; margin-left: 2px; }
+.tag.big { font-size: .85rem; padding: 6px 10px; color: var(--text); }
+nav.tabs button { font-size: .62rem; }
+nav.tabs button span { font-size: 1.2rem; }
