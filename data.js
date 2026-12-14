@@ -320,3 +320,100 @@ const LINKS = [
   { em: '🗂', url: 'https://data.egov.kz', ru: 'Открытые данные (data.egov.kz)', kz: 'Ашық деректер (data.egov.kz)' },
   { em: '🌱', url: 'https://www.gov.kz/memleket/entities/karaganda-zhastar?lang=ru', ru: 'Управление молодёжной политики области', kz: 'Облыстың жастар саясаты басқармасы' }
 ];
+
+/*
+ * ВУЗЫ КАЗАХСТАНА (для теста «Учёба в Казахстане»)
+ * --------------------------------------------------------------
+ *   city  - город: 'krg' Караганда, 'ast' Астана, 'ala' Алматы
+ *   tags  - направления (те же, что TAGS)
+ *   fact  - один проверенный факт со ссылкой source
+ * Вузы Караганды берём из ORGS (kartu, buketov, kmu), чтобы не дублировать.
+ */
+const CITIES = {
+  krg: { ru: 'Караганда', kz: 'Қарағанды' },
+  ast: { ru: 'Астана', kz: 'Астана' },
+  ala: { ru: 'Алматы', kz: 'Алматы' }
+};
+const UNIS_KZ = [
+  { id: 'kartu', city: 'krg', tags: ['eng', 'it'], local: true },
+  { id: 'buketov', city: 'krg', tags: ['people', 'business', 'creative', 'it'], local: true },
+  { id: 'kmu', city: 'krg', tags: ['med'], local: true },
+  { id: 'kaznu', city: 'ala', tags: ['it', 'business', 'people', 'creative', 'med'], icon: '🏛', site: 'kaznu.kz',
+    name: { ru: 'КазНУ им. аль-Фараби', kz: 'Әл-Фараби атындағы ҚазҰУ' },
+    fact: { ru: '166-е место в мировом рейтинге QS World University Rankings 2026.', kz: 'QS World University Rankings 2026 әлемдік рейтингінде 166-орын.' },
+    source: 'https://astanatimes.com/2025/06/twenty-kazakh-universities-ranked-in-qs-world-university-rankings-2026/' },
+  { id: 'enu', city: 'ast', tags: ['it', 'business', 'people', 'eng'], icon: '🏛', site: 'enu.kz',
+    name: { ru: 'ЕНУ им. Л. Гумилёва', kz: 'Л. Гумилев атындағы ЕҰУ' },
+    fact: { ru: '317-е место в QS World University Rankings 2026.', kz: 'QS World University Rankings 2026-да 317-орын.' },
+    source: 'https://astanatimes.com/2025/06/twenty-kazakh-universities-ranked-in-qs-world-university-rankings-2026/' },
+  { id: 'abai', city: 'ala', tags: ['people'], icon: '📖', site: 'kaznpu.kz',
+    name: { ru: 'КазНПУ им. Абая (педагогический)', kz: 'Абай атындағы ҚазҰПУ (педагогикалық)' },
+    fact: { ru: '628-е место в QS World University Rankings 2026 (поднялся на 43 позиции).', kz: 'QS World University Rankings 2026-да 628-орын (43 позицияға көтерілді).' },
+    source: 'https://astanatimes.com/2025/06/twenty-kazakh-universities-ranked-in-qs-world-university-rankings-2026/' },
+  { id: 'satbayev', city: 'ala', tags: ['eng', 'it'], icon: '⚙️', site: 'satbayev.university',
+    name: { ru: 'Satbayev University (технический)', kz: 'Satbayev University (техникалық)' },
+    fact: { ru: 'Вошёл в число лучших университетов мира по 10 предметам в рейтинге QS 2026.', kz: 'QS 2026 рейтингінде 10 пән бойынша әлемнің үздік университеттері қатарына кірді.' },
+    source: 'https://satbayev.university/en/news/satbayev-university-ranked-among-the-worlds-top-universities-in-10-subjects-in-qs-2026' },
+  { id: 'nu', city: 'ast', tags: ['it', 'eng', 'med', 'business'], icon: '🎓', site: 'nu.edu.kz',
+    name: { ru: 'Назарбаев Университет', kz: 'Назарбаев Университеті' },
+    fact: { ru: 'Поступление через собственный портал admissions.nu.edu.kz. Приёмная комиссия: info_admissions@nu.edu.kz, +7 (7172) 64-25-84.', kz: 'Түсу өз порталы admissions.nu.edu.kz арқылы. Қабылдау комиссиясы: info_admissions@nu.edu.kz, +7 (7172) 64-25-84.' },
+    source: 'https://admissions.nu.edu.kz/' },
+  { id: 'qazaqai', city: 'ast', tags: ['it'], icon: '🤖', site: 'digitalbusiness.kz',
+    name: { ru: 'Qazaq AI Research University', kz: 'Qazaq AI Research University' },
+    fact: { ru: 'Первый ИИ-университет. В 2026: платное — от 70 баллов ЕНТ, грант — от 90, профильный предмет математика или информатика, 2,5 млн тг/год.', kz: 'Алғашқы ЖИ-университет. 2026 ж.: ақылы — ҰБТ 70 балдан, грант — 90-нан, бейіндік пән математика немесе информатика, жылына 2,5 млн тг.' },
+    source: 'https://digitalbusiness.kz/2026-05-28/kak-postupit-v-perviy-ii-universitet-kazahstana-balli-ent-granti-i-tseni/amp/' }
+];
+
+/*
+ * УЧЁБА ЗА РУБЕЖОМ (для теста «Учёба в мире»)
+ * --------------------------------------------------------------
+ *   lang    - на каком языке учиться: 'en' английский, 'local' язык страны
+ *   money   - 'full' полная стипендия, 'free' бесплатное обучение (жильё сам)
+ *   grades  - нужна ли высокая успеваемость: 'high' / 'mid'
+ *   region  - 'europe' / 'asia'
+ *   when    - когда подавать документы
+ */
+const ABROAD = [
+  { id: 'hungary', icon: '🇭🇺', region: 'europe', lang: ['en', 'local'], money: 'full', grades: 'mid',
+    name: { ru: 'Венгрия — Stipendium Hungaricum', kz: 'Венгрия — Stipendium Hungaricum' },
+    what: { ru: 'Межправительственные гранты для граждан Казахстана: 250 мест в год, из них 110 на бакалавриат. Обучение на венгерском или английском. Отправляющая сторона — Центр «Болашак».',
+            kz: 'Қазақстан азаматтарына үкіметаралық гранттар: жылына 250 орын, оның 110-ы бакалавриатқа. Оқу венгр немесе ағылшын тілінде. Жіберуші тарап — «Болашақ» орталығы.' },
+    when: { ru: 'Приём документов (план): декабрь–январь', kz: 'Құжат қабылдау (жоспар): желтоқсан–қаңтар' },
+    source: 'https://bolashak.gov.kz/grant-granting-countries' },
+  { id: 'china', icon: '🇨🇳', region: 'asia', lang: ['en', 'local'], money: 'full', grades: 'mid',
+    name: { ru: 'Китай — межправительственные гранты', kz: 'Қытай — үкіметаралық гранттар' },
+    what: { ru: 'До 155 грантов в год на бакалавриат, магистратуру и докторантуру. Обучение на китайском или английском.',
+            kz: 'Жылына 155-ке дейін грант: бакалавриат, магистратура, докторантура. Оқу қытай немесе ағылшын тілінде.' },
+    when: { ru: 'Приём документов (план): январь–февраль', kz: 'Құжат қабылдау (жоспар): қаңтар–ақпан' },
+    source: 'https://bolashak.gov.kz/grant-granting-countries' },
+  { id: 'turkey', icon: '🇹🇷', region: 'asia', lang: ['local'], money: 'full', grades: 'high',
+    name: { ru: 'Турция — Türkiye Bursları', kz: 'Түркия — Türkiye Bursları' },
+    what: { ru: 'Покрывает обучение, ежемесячную стипендию, год турецкого языка, общежитие, медстраховку и авиабилет. Требования к оценкам и экзаменам — на официальном сайте.',
+            kz: 'Оқу ақысын, ай сайынғы стипендияны, бір жыл түрік тілін, жатақхананы, медициналық сақтандыруды және әуе билетін өтейді. Бағалар мен емтихан талаптары — ресми сайтта.' },
+    when: { ru: 'Заявки: 10 января – 20 февраля, система TBBS', kz: 'Өтінім: 10 қаңтар – 20 ақпан, TBBS жүйесі' },
+    source: 'https://turkiyeburslari.gov.tr/fulltimeprograms' },
+  { id: 'korea', icon: '🇰🇷', region: 'asia', lang: ['local'], money: 'full', grades: 'high',
+    name: { ru: 'Корея — Global Korea Scholarship (GKS-U)', kz: 'Корея — Global Korea Scholarship (GKS-U)' },
+    what: { ru: 'Покрывает перелёт, год корейского языка, обучение и ежемесячные выплаты. Возраст до 25 лет; средний балл от 80% или топ-20% класса.',
+            kz: 'Әуе билетін, бір жыл корей тілін, оқу ақысын және ай сайынғы төлемді өтейді. Жасы 25-ке дейін; орташа балл 80%-дан немесе сыныптың үздік 20%-ы.' },
+    when: { ru: 'Заявки: сентябрь–ноябрь (через посольство или университет)', kz: 'Өтінім: қыркүйек–қараша (елшілік немесе университет арқылы)' },
+    source: 'https://www.studyinkorea.go.kr/ko/plan/scholarship.do' },
+  { id: 'germany', icon: '🇩🇪', region: 'europe', lang: ['local', 'en'], money: 'free', grades: 'mid',
+    name: { ru: 'Германия — государственные вузы', kz: 'Германия — мемлекеттік ЖОО-лар' },
+    what: { ru: 'Бакалавриат в государственных вузах в целом бесплатный; семестровый взнос 150–300 €. Исключение: Баден-Вюртемберг — 1500 € за семестр для не-ЕС. Обычно нужен немецкий B2+ (кроме англоязычных программ) и признание школьного аттестата.',
+            kz: 'Мемлекеттік ЖОО-лардағы бакалавриат негізінен тегін; семестрлік жарна 150–300 €. Ерекшелік: Баден-Вюртемберг — ЕО-дан тыс студенттерге семестрге 1500 €. Әдетте неміс тілі B2+ (ағылшынша бағдарламалардан басқа) және аттестатты тану керек.' },
+    when: { ru: 'Сроки — у каждого вуза; документы советуют отправлять за 8 недель', kz: 'Мерзімі әр ЖОО-да әртүрлі; құжатты 8 апта бұрын жіберу ұсынылады' },
+    source: 'https://www.daad.org/en/study-research-in-germany/study-in-germany/undergraduate/' },
+  { id: 'czech', icon: '🇨🇿', region: 'europe', lang: ['local'], money: 'free', grades: 'mid',
+    name: { ru: 'Чехия — обучение на чешском', kz: 'Чехия — чех тілінде оқу' },
+    what: { ru: 'По закону обучение на чешском языке в государственных вузах бесплатное для граждан любых стран. Программы на английском: от 0 до 22 350 $ в год.',
+            kz: 'Заң бойынша мемлекеттік ЖОО-да чех тілінде оқу кез келген елдің азаматтарына тегін. Ағылшынша бағдарламалар: жылына 0-ден 22 350 $-ға дейін.' },
+    when: { ru: 'Сроки — у каждого вуза', kz: 'Мерзімі әр ЖОО-да әртүрлі' },
+    source: 'https://studyin.cz/plan-your-studies/tuition-fees' },
+  { id: 'nearby', icon: '🤝', region: 'asia', lang: ['local'], money: 'full', grades: 'mid',
+    name: { ru: 'Польша, Азербайджан, Кыргызстан — гранты', kz: 'Польша, Әзербайжан, Қырғызстан — гранттар' },
+    what: { ru: 'Небольшие межправительственные квоты на бакалавриат: Польша — 3, Азербайджан — 5, Кыргызстан — 3 места в год.',
+            kz: 'Бакалавриатқа шағын үкіметаралық квоталар: Польша — 3, Әзербайжан — 5, Қырғызстан — жылына 3 орын.' },
+    when: { ru: 'Приём документов (план): март–май', kz: 'Құжат қабылдау (жоспар): наурыз–мамыр' },
+    source: 'https://bolashak.gov.kz/grant-granting-countries' }
+];

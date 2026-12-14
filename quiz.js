@@ -152,3 +152,79 @@ function calcResult(answers) {
     match: ranked // весь список с баллами совпадения (для каталога «подходит тебе»)
   };
 }
+
+/* ================================================================
+ * ТЕСТ 2: «УЧЁБА В КАЗАХСТАНЕ»
+ * Подбирает вузы Казахстана (в т.ч. Караганды) из UNIS_KZ.
+ * ================================================================ */
+function interestOptions() {
+  return Object.keys(TAGS).map(function (k) { return { v: k, em: TAGS[k].em, t: TAGS[k], pts: {} }; });
+}
+const QUIZ_KZ = [
+  { id: 'interest', multi: 2, q: { ru: 'Какое направление тебе интересно? (до 2)', kz: 'Қай бағыт саған қызық? (2-ге дейін)' }, options: interestOptions() },
+  { id: 'city', q: { ru: 'Где хочешь учиться?', kz: 'Қай жерде оқығың келеді?' }, options: [
+    { v: 'krg', em: '🏠', t: { ru: 'В Караганде', kz: 'Қарағандыда' } },
+    { v: 'ast', em: '🏙', t: { ru: 'В Астане', kz: 'Астанада' } },
+    { v: 'ala', em: '⛰', t: { ru: 'В Алматы', kz: 'Алматыда' } },
+    { v: 'any', em: '🗺', t: { ru: 'Без разницы', kz: 'Маңызды емес' } } ] },
+  { id: 'rank', q: { ru: 'Насколько важен рейтинг вуза?', kz: 'ЖОО рейтингі қаншалықты маңызды?' }, options: [
+    { v: 'high', em: '🏆', t: { ru: 'Очень важен', kz: 'Өте маңызды' } },
+    { v: 'low', em: '🙂', t: { ru: 'Важнее направление', kz: 'Бағыт маңыздырақ' } } ] },
+  { id: 'family', q: { ru: 'Готов(а) жить отдельно от семьи?', kz: 'Отбасынан бөлек тұруға дайынсың ба?' }, options: [
+    { v: 'yes', em: '✅', t: { ru: 'Да', kz: 'Иә' } },
+    { v: 'no', em: '🏠', t: { ru: 'Пока нет', kz: 'Әзірге жоқ' } } ] }
+];
+
+function calcKz(a) {
+  var interests = [].concat(a.interest || []);
+  var ranked = UNIS_KZ.map(function (u) {
+    var s = 0;
+    interests.forEach(function (t) { if (u.tags.indexOf(t) !== -1) s += 3; });
+    if (a.city === u.city) s += 3;                       // нужный город
+    if (a.family === 'no' && u.city === 'krg') s += 3;    // не готов уезжать — Караганда
+    if (a.rank === 'high' && u.source && u.source.indexOf('astanatimes') !== -1) s += 1; // есть место в QS
+    if (a.rank === 'high' && (u.id === 'nu' || u.id === 'satbayev')) s += 1;
+    return { u: u, s: s };
+  }).sort(function (x, y) { return y.s - x.s; });
+  // Всегда показываем хотя бы один вариант в Караганде — для сравнения
+  var top = ranked.slice(0, 3).map(function (r) { return r.u; });
+  if (!top.some(function (u) { return u.local; })) {
+    top.push(ranked.filter(function (r) { return r.u.local; })[0].u);
+  }
+  return top;
+}
+
+/* ================================================================
+ * ТЕСТ 3: «УЧЁБА В МИРЕ»
+ * Подбирает программы и стипендии из ABROAD.
+ * ================================================================ */
+const QUIZ_WORLD = [
+  { id: 'lang', q: { ru: 'Готов(а) учить новый язык страны (корейский, турецкий, немецкий…)?', kz: 'Елдің жаңа тілін (корей, түрік, неміс…) үйренуге дайынсың ба?' }, options: [
+    { v: 'local', em: '🗣', t: { ru: 'Да, готов(а)', kz: 'Иә, дайынмын' } },
+    { v: 'en', em: '🇬🇧', t: { ru: 'Хочу учиться на английском', kz: 'Ағылшынша оқығым келеді' } } ] },
+  { id: 'grades', q: { ru: 'Какие у тебя оценки?', kz: 'Бағаларың қандай?' }, options: [
+    { v: 'high', em: '🌟', t: { ru: 'Отличные (средний балл 80%+)', kz: 'Өте жақсы (орташа балл 80%+)' } },
+    { v: 'mid', em: '👍', t: { ru: 'Хорошие, но не отличные', kz: 'Жақсы, бірақ өте жақсы емес' } } ] },
+  { id: 'money', q: { ru: 'Сможет ли семья оплачивать жильё и еду за рубежом?', kz: 'Отбасың шетелде тұру мен тамаққа төлей ала ма?' }, options: [
+    { v: 'yes', em: '💳', t: { ru: 'Да', kz: 'Иә' } },
+    { v: 'no', em: '🎟', t: { ru: 'Нет, нужна полная стипендия', kz: 'Жоқ, толық стипендия керек' } } ] },
+  { id: 'region', q: { ru: 'Куда тянет больше?', kz: 'Қай жаққа көбірек тартады?' }, options: [
+    { v: 'europe', em: '🏰', t: { ru: 'Европа', kz: 'Еуропа' } },
+    { v: 'asia', em: '🏯', t: { ru: 'Азия и Турция', kz: 'Азия және Түркия' } },
+    { v: 'any', em: '🌍', t: { ru: 'Без разницы', kz: 'Маңызды емес' } } ] }
+];
+
+function calcWorld(a) {
+  return ABROAD.map(function (p) {
+    var s = 0;
+    if (p.lang.indexOf(a.lang) !== -1) s += 3;
+    if (a.money === 'no' && p.money === 'full') s += 3;   // нужна полная стипендия
+    if (a.money === 'yes' && p.money === 'free') s += 2;  // бесплатное обучение, жильё за свой счёт
+    if (a.grades === 'mid' && p.grades === 'high') s -= 2; // строгие требования к оценкам
+    if (a.region === p.region) s += 2;
+    return { p: p, s: s };
+  }).sort(function (x, y) { return y.s - x.s; }).slice(0, 3).map(function (r) { return r.p; });
+}
+
+// Все тесты в одном месте: id теста → его вопросы
+const QUIZZES = { main: QUESTIONS, kz: QUIZ_KZ, world: QUIZ_WORLD };

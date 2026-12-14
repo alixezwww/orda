@@ -4,7 +4,7 @@
  * Этот файл рисует все экраны и переключает язык и тему.
  *
  * Вкладки нижнего меню:
- *   home    - главная: старт теста, мой прогресс
+ *   home    - главная: 3 теста (остаться/уехать, учёба в Казахстане, учёба в мире), прогресс
  *   explore - каталог всех возможностей Караганды (поиск, фильтры, ★)
  *   info    - новости из официальных источников, права подростка на работу, полезные сайты
  *   plan    - мой план: до 3 шагов, дата, напоминание в календарь, награды
@@ -27,6 +27,11 @@ const T = {
     how1: 'Ответь на 8 вопросов', how2: 'Получи совет', how3: 'Выбери реальное место в Караганде', how4: 'Сходи и отметь шаг',
     orgsCount: 'мест в каталоге', doneCount: 'шагов сделано',
     tabs: { home: 'Главная', explore: 'Места', info: 'Новости', plan: 'План', weigh: 'Взвесить' },
+    testsH: '🎯 Ещё два теста: куда поступать', testKz: 'Учёба в Казахстане', testKzSub: '4 вопроса · вузы Караганды, Астаны, Алматы', testWorld: 'Учёба в мире', testWorldSub: '4 вопроса · гранты и бесплатное обучение за рубежом',
+    resKzTitle: 'Вузы Казахстана для тебя', resKzSub: 'Подборка по твоим ответам. У каждого вуза — проверенный факт и ссылка. Баллы и гранты меняются каждый год — проверяй на сайте вуза.',
+    resWorldTitle: 'Учёба в мире для тебя', resWorldSub: 'Программы и гранты, доступные гражданам Казахстана. Сроки — по официальным сайтам, проверяй их перед подачей.',
+    fullSch: '🎟 Грант / стипендия', freeTuition: '🆓 Бесплатное обучение',
+    localStep: 'Один шаг в Караганде', localStepSub: 'Решение лучше принимать после разговора с людьми. Сходи сюда и сравни.',
     infoTitle: 'Новости и полезное', infoSub: 'Подборка новостей из официальных источников. У каждой — дата и ссылка. Проверено: ',
     newsH: '📰 Новости Караганды', rightsH: '⚖️ Можно ли мне работать?', rightsSrc: 'Трудовой кодекс РК, статья 31', linksH: '🔗 Полезные сайты', readMore: 'Источник', latest: 'Последние новости', allNews: 'Все новости',
     q: 'Вопрос', of: 'из', next: 'Дальше', back: 'Назад', pick2: 'выбери до 2',
@@ -72,6 +77,11 @@ const T = {
     how1: '8 сұраққа жауап бер', how2: 'Кеңес ал', how3: 'Қарағандыдан нақты орын таңда', how4: 'Барып, қадамды белгіле',
     orgsCount: 'каталогтағы орын', doneCount: 'қадам орындалды',
     tabs: { home: 'Басты', explore: 'Орындар', info: 'Жаңалық', plan: 'Жоспар', weigh: 'Салмақта' },
+    testsH: '🎯 Тағы екі тест: қайда түсу керек', testKz: 'Қазақстанда оқу', testKzSub: '4 сұрақ · Қарағанды, Астана, Алматы ЖОО-лары', testWorld: 'Әлемде оқу', testWorldSub: '4 сұрақ · шетелдегі гранттар мен тегін оқу',
+    resKzTitle: 'Саған лайық Қазақстан ЖОО-лары', resKzSub: 'Жауаптарың бойынша іріктеме. Әр ЖОО-ның тексерілген фактісі мен сілтемесі бар. Балдар мен гранттар жыл сайын өзгереді — ЖОО сайтынан тексер.',
+    resWorldTitle: 'Саған лайық шетелде оқу', resWorldSub: 'Қазақстан азаматтарына қолжетімді бағдарламалар мен гранттар. Мерзімдер ресми сайттардан, тапсырар алдында тексер.',
+    fullSch: '🎟 Грант / стипендия', freeTuition: '🆓 Тегін оқу',
+    localStep: 'Қарағандыдағы бір қадам', localStepSub: 'Шешімді адамдармен сөйлескеннен кейін қабылдаған дұрыс. Осында барып, салыстыр.',
     infoTitle: 'Жаңалықтар және пайдалы ақпарат', infoSub: 'Ресми дереккөздерден жиналған жаңалықтар. Әрқайсысында күні мен сілтемесі бар. Тексерілді: ',
     newsH: '📰 Қарағанды жаңалықтары', rightsH: '⚖️ Маған жұмыс істеуге бола ма?', rightsSrc: 'ҚР Еңбек кодексі, 31-бап', linksH: '🔗 Пайдалы сайттар', readMore: 'Дереккөз', latest: 'Соңғы жаңалықтар', allNews: 'Барлық жаңалықтар',
     q: 'Сұрақ', of: '/', next: 'Әрі қарай', back: 'Артқа', pick2: '2-ге дейін таңда',
@@ -118,6 +128,7 @@ var lang = load('lang', 'kz');           // язык
 var theme = load('theme', 'light');      // тема
 var answers = {};                        // ответы текущего теста
 var qIndex = 0;                          // номер вопроса
+var quizId = 'main';                     // какой тест идёт: main / kz / world
 var screen = 'home';                     // текущий экран
 var lastScreen = '';                     // предыдущий экран (для анимации)
 var filter = { q: '', tag: 'all' };      // фильтр каталога
@@ -157,6 +168,8 @@ function render() {
   if (screen === 'plan')    html += planScreen();
   if (screen === 'weigh')   html += weighScreen();
   if (screen === 'info')    html += infoScreen();
+  if (screen === 'resKz')   html += resKzScreen();
+  if (screen === 'resWorld') html += resWorldScreen();
   if (screen === 'done')    html += doneScreen();
   html += '</div>';
   app.innerHTML = html;
@@ -179,7 +192,7 @@ function renderTabs() {
   if (screen === 'quiz') { nav.style.display = 'none'; return; }
   nav.style.display = '';
   var items = [['home', '🏠'], ['explore', '🧭'], ['info', '📰'], ['plan', '✅'], ['weigh', '⚖️']];
-  var active = screen === 'result' ? 'home' : (screen === 'done' ? 'plan' : screen);
+  var active = { result: 'home', resKz: 'home', resWorld: 'home', done: 'plan' }[screen] || screen;
   nav.innerHTML = '<div class="in">' + items.map(function (it) {
     return '<button class="' + (active === it[0] ? 'on' : '') + '" onclick="go(\'' + it[0] + '\')"><span>' + it[1] + '</span>' + T[lang].tabs[it[0]] + '</button>';
   }).join('') + '</div>';
@@ -200,6 +213,9 @@ function homeScreen() {
       '<div class="tile" onclick="go(\'explore\')"><span class="ic">🧭</span><b>' + ORGS.length + '</b><span class="small">' + t('orgsCount') + '</span></div>' +
       '<div class="tile" onclick="go(\'plan\')"><span class="ic">✅</span><b>' + done + ' / ' + steps.length + '</b><span class="small">' + t('doneCount') + '</span></div>' +
     '</div>' +
+    '<h3>' + t('testsH') + '</h3>' +
+    testCard('kz', '🇰🇿', t('testKz'), t('testKzSub')) +
+    testCard('world', '🌍', t('testWorld'), t('testWorldSub')) +
     '<h3>' + t('latest') + '</h3>' + NEWS.slice(0, 2).map(newsCard).join('') +
     '<button class="btn soft" onclick="go(\'info\')">📰 ' + t('allNews') + ' →</button>' +
     '<div class="card"><h3>' + t('how') + '</h3>' +
@@ -208,14 +224,25 @@ function homeScreen() {
     '<p class="small center">🔒 ' + t('privacy') + '</p>';
 }
 
-// ================= 5. ТЕСТ =================
-function startQuiz() { answers = {}; qIndex = 0; track('started'); go('quiz'); }
+// ================= 5. ТЕСТЫ =================
+// Карточка теста на главной
+function testCard(id, em, title, sub) {
+  return '<div class="tile testcard" onclick="startQuiz(\'' + id + '\')"><span class="ic">' + em + '</span><div><b>' + title + '</b><span class="small">' + sub + '</span></div><span>→</span></div>';
+}
+// id: 'main' (остаться/уехать), 'kz' (вузы Казахстана), 'world' (учёба в мире)
+function startQuiz(id) {
+  quizId = typeof id === 'string' ? id : 'main';
+  answers = {}; qIndex = 0;
+  track(quizId === 'main' ? 'started' : 'started_' + quizId);
+  go('quiz');
+}
+function questions() { return QUIZZES[quizId]; }
 
 function quizScreen() {
-  var q = QUESTIONS[qIndex];
+  var q = questions()[qIndex];
   var chosen = [].concat(answers[q.id] || []);
-  var html = '<p class="small">' + t('q') + ' ' + (qIndex + 1) + ' ' + t('of') + ' ' + QUESTIONS.length + (q.multi ? ' · ' + t('pick2') : '') + '</p>' +
-    '<div class="progress"><div style="width:' + Math.round((qIndex + 1) / QUESTIONS.length * 100) + '%"></div></div>' +
+  var html = '<p class="small">' + t('q') + ' ' + (qIndex + 1) + ' ' + t('of') + ' ' + questions().length + (q.multi ? ' · ' + t('pick2') : '') + '</p>' +
+    '<div class="progress"><div style="width:' + Math.round((qIndex + 1) / questions().length * 100) + '%"></div></div>' +
     '<h2>' + L(q.q) + '</h2>';
   q.options.forEach(function (opt) {
     var on = chosen.indexOf(opt.v) !== -1 ? ' on' : '';
@@ -227,7 +254,7 @@ function quizScreen() {
 }
 
 function choose(qid, v) {
-  var q = QUESTIONS[qIndex];
+  var q = questions()[qIndex];
   if (q.multi) {
     var arr = [].concat(answers[qid] || []);
     var i = arr.indexOf(v);
@@ -243,7 +270,10 @@ function choose(qid, v) {
 function prevQ() { if (qIndex === 0) go('home'); else { qIndex--; render(); } }
 function nextQ() {
   qIndex++;
-  if (qIndex >= QUESTIONS.length) { track('finished'); save('answers', answers); go('result'); }
+  if (qIndex >= questions().length) {
+    if (quizId === 'main') { track('finished'); save('answers', answers); go('result'); }
+    else { track('finished_' + quizId); go(quizId === 'kz' ? 'resKz' : 'resWorld'); }
+  }
   else render();
 }
 
@@ -276,6 +306,40 @@ function copyText(s) {
   var ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select();
   try { document.execCommand('copy'); toast(t('copied')); } catch (e) {}
   ta.remove();
+}
+
+// ================= 6б. РЕЗУЛЬТАТЫ ТЕСТОВ «КАЗАХСТАН» И «МИР» =================
+function uniCard(u) {
+  if (u.local) return orgCard(orgById(u.id), true); // вуз Караганды — обычная карточка с шагом
+  return '<div class="card org"><div class="head"><div class="av">' + u.icon + '</div><div style="flex:1">' +
+    '<h3>' + esc(L(u.name)) + '</h3><div class="tags"><span class="tag type">📍 ' + L(CITIES[u.city]) + '</span>' +
+    u.tags.slice(0, 3).map(function (k) { return '<span class="tag">' + TAGS[k].em + ' ' + L(TAGS[k]) + '</span>'; }).join('') + '</div></div></div>' +
+    '<p>✔ ' + esc(L(u.fact)) + '</p>' +
+    '<p class="small">🌐 ' + esc(u.site) + ' · 🔗 <a href="' + esc(u.source) + '" target="_blank" rel="noopener">' + t('source') + '</a></p></div>';
+}
+function abroadCard(p) {
+  return '<div class="card org"><div class="head"><div class="av">' + p.icon + '</div><div style="flex:1"><h3>' + esc(L(p.name)) + '</h3>' +
+    '<div class="tags"><span class="tag type">' + (p.money === 'full' ? t('fullSch') : t('freeTuition')) + '</span></div></div></div>' +
+    '<p>' + esc(L(p.what)) + '</p><div class="action">📅 ' + esc(L(p.when)) + '</div>' +
+    '<p class="small">🔗 <a href="' + esc(p.source) + '" target="_blank" rel="noopener">' + t('source') + '</a> · ' + t('checked') + ' 14.12.2026</p></div>';
+}
+function localStepBlock(ids) {
+  return '<h3>📍 ' + t('localStep') + '</h3><p class="small">' + t('localStepSub') + '</p>' +
+    ids.map(function (id) { return orgCard(orgById(id), true); }).join('');
+}
+function resKzScreen() {
+  var list = calcKz(answers);
+  return '<h1>🇰🇿 ' + t('resKzTitle') + '</h1><p class="small">' + t('resKzSub') + '</p>' +
+    list.map(uniCard).join('') +
+    localStepBlock(['kartu']) +
+    '<button class="btn soft" onclick="startQuiz(\'kz\')">↻ ' + t('again') + '</button>';
+}
+function resWorldScreen() {
+  var list = calcWorld(answers);
+  return '<h1>🌍 ' + t('resWorldTitle') + '</h1><p class="small">' + t('resWorldSub') + '</p>' +
+    list.map(abroadCard).join('') +
+    localStepBlock(['yrc']) +
+    '<button class="btn soft" onclick="startQuiz(\'world\')">↻ ' + t('again') + '</button>';
 }
 
 // ================= 7. КАРТОЧКА ОРГАНИЗАЦИИ =================
