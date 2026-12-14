@@ -139,8 +139,19 @@ const T = {
 // Никаких имён, телефонов, школы. entry.* — номера вопросов в форме.
 const FEEDBACK = {
   url: 'https://docs.google.com/forms/d/e/1FAIpQLSecX3PyJFa8f-3JU8mMyJa-4KmgbEiSXPAoVcarYaqPI-rVuA/formResponse',
-  entry: { clear: '', step: '', rating: '', test: '', result: '' } // заполняется после настройки формы
+  // номера вопросов формы (entry.XXX) — заполняются после настройки формы
+  entry: { step: '', learned: '', rating: '', test: '', result: '' }
 };
+// Вопросы отзыва. Значение v отправляется в форму и должно ТОЧНО совпадать с вариантом в Google Форме.
+// Вопрос step — главная метрика: сколько человек собираются сделать реальный шаг.
+const FB_QUESTIONS = [
+  { key: 'step', q: { ru: 'Сделаешь ли ты предложенный шаг в ближайший месяц?', kz: 'Ұсынылған қадамды жақын бір айда жасайсың ба?' }, options: [
+    { v: 'Да', kz: 'Иә' }, { v: 'Возможно', kz: 'Мүмкін' }, { v: 'Нет', kz: 'Жоқ' } ] },
+  { key: 'learned', q: { ru: 'Узнал(а) что-то новое о Караганде?', kz: 'Қарағанды туралы жаңа нәрсе білдің бе?' }, options: [
+    { v: 'Да', kz: 'Иә' }, { v: 'Нет', kz: 'Жоқ' } ] },
+  { key: 'rating', q: { ru: 'Оценка Orda', kz: 'Orda бағасы' }, options: [
+    { v: '1', kz: '1' }, { v: '2', kz: '2' }, { v: '3', kz: '3' }, { v: '4', kz: '4' }, { v: '5', kz: '5' } ] }
+];
 
 // ================= 2. СОСТОЯНИЕ И ХРАНИЛИЩЕ =================
 // load/save — короткие функции для работы с памятью телефона
@@ -352,38 +363,41 @@ function abroadCard(p) {
 // ---------- Блок отзыва ----------
 var fb = {};  // ответы отзыва: { clear, step, rating, test, result }
 function feedbackBlock(test, result) {
-  if (!FEEDBACK.entry.clear) return ''; // форма ещё не настроена — блок не показываем
+  if (!FEEDBACK.entry.step) return ''; // форма ещё не настроена — блок не показываем
   fb.test = test; fb.result = result;
-  function chips(key, opts) {
-    return '<div class="tags">' + opts.map(function (o) {
-      return '<button class="chip ' + (fb[key] === o[0] ? 'on' : '') + '" onclick="fbSet(\'' + key + '\',\'' + o[0] + '\')">' + o[1] + '</button>';
-    }).join('') + '</div>';
-  }
   if (fb.sent === test + result) return '<div class="card center"><p>' + t('fbSent') + '</p></div>';
-  return '<div class="card" id="fbbox"><h3>' + t('fbH') + '</h3>' +
-    '<p class="small"><b>' + t('fbClear') + '</b></p>' + chips('clear', [['Да', t('fbYes')], ['Немного', t('fbPartly')], ['Нет', t('fbNo')]]) +
-    '<p class="small"><b>' + t('fbStep') + '</b></p>' + chips('step', [['Да', t('fbYes')], ['Нет', t('fbNo')]]) +
-    '<p class="small"><b>' + t('fbRate') + '</b></p>' + chips('rating', [['1', '1 ⭐'], ['2', '2 ⭐'], ['3', '3 ⭐'], ['4', '4 ⭐'], ['5', '5 ⭐']]) +
-    '<button class="btn" ' + (fb.clear && fb.step && fb.rating ? '' : 'disabled') + ' onclick="fbSend()">📨 ' + t('fbSend') + '</button>' +
+  var ready = FB_QUESTIONS.every(function (q) { return q.text || fb[q.key]; }); // текст — необязательный
+  return '<div class="card" id="fbbox"><h3>' + t('fbH') + '</h3>' + FB_QUESTIONS.map(function (q) {
+    var head = '<p class="small"><b>' + L(q.q) + '</b></p>';
+    if (q.text) return head + '<textarea id="fbtext" rows="2" maxlength="300" oninput="fb.improve=this.value">' + esc(fb.improve || '') + '</textarea>';
+    return head + '<div class="tags">' + q.options.map(function (o, i) {
+      var label = lang === 'kz' ? o.kz : o.v;
+      return '<button class="chip ' + (fb[q.key] === o.v ? 'on' : '') + '" onclick="fbSet(\'' + q.key + '\',' + i + ')">' + esc(label) + '</button>';
+    }).join('') + '</div>';
+  }).join('') +
+    '<button class="btn" ' + (ready ? '' : 'disabled') + ' onclick="fbSend()">📨 ' + t('fbSend') + '</button>' +
     '<p class="small">' + t('fbNote') + '</p></div>';
 }
-function fbSet(key, v) { fb[key] = v; var y = window.scrollY; render(); window.scrollTo(0, y); }
+function fbSet(key, i) {
+  var q = FB_QUESTIONS.filter(function (x) { return x.key === key; })[0];
+  fb[key] = q.options[i].v; var y = window.scrollY; render(); window.scrollTo(0, y); }
 
 // Отправка в Google Форму. mode 'no-cors' — ответ формы мы не читаем, только отправляем.
 function fbPost(item) {
   var body = new URLSearchParams();
   Object.keys(FEEDBACK.entry).forEach(function (k) {
-    if (FEEDBACK.entry[k]) body.append('entry.' + FEEDBACK.entry[k], item[k]);
+    if (FEEDBACK.entry[k] && item[k]) body.append('entry.' + FEEDBACK.entry[k], item[k]);
   });
   return fetch(FEEDBACK.url, { method: 'POST', mode: 'no-cors', body: body });
 }
 function fbSend() {
-  var item = { clear: fb.clear, step: fb.step, rating: fb.rating, test: fb.test, result: fb.result };
+  var item = {};
+  Object.keys(FEEDBACK.entry).forEach(function (k) { item[k] = fb[k] || ''; });
   track('feedback_' + fb.test);
   fbPost(item).then(function () { toast(t('fbSent')); }).catch(function () {
     var q = load('fbqueue', []); q.push(item); save('fbqueue', q); toast(t('fbOffline')); // нет сети — отправим потом
   });
-  fb.sent = fb.test + fb.result; fb.clear = fb.step = fb.rating = '';
+  fb = { sent: fb.test + fb.result, test: fb.test, result: fb.result };
   var y = window.scrollY; render(); window.scrollTo(0, y);
 }
 // При запуске пробуем отправить отзывы, которые не ушли из-за интернета
