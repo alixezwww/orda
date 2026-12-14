@@ -16,7 +16,7 @@
 // ---------- Тексты интерфейса на двух языках ----------
 const T = {
   ru: {
-    title: 'Qadam: твой шаг в Караганде',
+    title: 'Orda: твой шаг в Караганде',
     intro: 'Остаться, уехать учиться и вернуться или уехать? Ответь на 8 вопросов — и получи честный совет и один реальный шаг: встречу, пробное занятие или звонок в организацию Караганды.',
     privacy: 'Мы не спрашиваем имя, телефон, школу и не знаем, где ты. Всё хранится только в твоём телефоне.',
     start: 'Начать', next: 'Дальше', back: 'Назад',
@@ -49,7 +49,7 @@ const T = {
     another: 'Выбрать следующий шаг'
   },
   kz: {
-    title: 'Qadam: Қарағандыдағы сенің қадамың',
+    title: 'Orda: Қарағандыдағы сенің қадамың',
     intro: 'Қалу, оқуға кетіп қайта оралу әлде кету? 8 сұраққа жауап бер — адал кеңес пен бір нақты қадам ал: Қарағандыдағы ұйыммен кездесу, сынақ сабақ немесе қоңырау.',
     privacy: 'Біз атыңды, телефоныңды, мектебіңді сұрамаймыз және қайда екеніңді білмейміз. Бәрі тек сенің телефоныңда сақталады.',
     start: 'Бастау', next: 'Әрі қарай', back: 'Артқа',
@@ -84,7 +84,7 @@ const T = {
 };
 
 // ---------- Состояние приложения ----------
-var lang = localStorage.getItem('qadam_lang') || 'kz'; // по умолчанию казахский
+var lang = localStorage.getItem('orda_lang') || 'kz'; // по умолчанию казахский
 var answers = {};
 var qIndex = 0;
 var app = document.getElementById('app');
@@ -103,9 +103,9 @@ function esc(s) {
 // ---------- Анонимная статистика (только на этом телефоне) ----------
 // Считаем только количество событий, без ответов и без личных данных.
 function track(event) {
-  var s = JSON.parse(localStorage.getItem('qadam_stats') || '{}');
+  var s = JSON.parse(localStorage.getItem('orda_stats') || '{}');
   s[event] = (s[event] || 0) + 1;
-  localStorage.setItem('qadam_stats', JSON.stringify(s));
+  localStorage.setItem('orda_stats', JSON.stringify(s));
 }
 
 // ---------- Переключатель языка (сверху на каждом экране) ----------
@@ -117,7 +117,7 @@ function langBar() {
 }
 function setLang(l) {
   lang = l;
-  localStorage.setItem('qadam_lang', l);
+  localStorage.setItem('orda_lang', l);
   document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
   render(currentScreen);
 }
@@ -137,7 +137,7 @@ function render(screen) {
 }
 
 function startScreen() {
-  var plan = localStorage.getItem('qadam_plan');
+  var plan = localStorage.getItem('orda_plan');
   return '<h1>' + t('title') + '</h1>' +
     '<p>' + t('intro') + '</p>' +
     '<p class="small">🔒 ' + t('privacy') + '</p>' +
@@ -224,12 +224,12 @@ function pickOrg(id) {
     interest: [].concat(answers.interest || [])[0] || '',
     path: lastResult ? lastResult.path : ''
   };
-  localStorage.setItem('qadam_plan', JSON.stringify(plan));
+  localStorage.setItem('orda_plan', JSON.stringify(plan));
   track('planned');
   render('plan');
 }
 
-function getPlan() { return JSON.parse(localStorage.getItem('qadam_plan') || 'null'); }
+function getPlan() { return JSON.parse(localStorage.getItem('orda_plan') || 'null'); }
 
 function planScreen() {
   var plan = getPlan();
@@ -251,7 +251,7 @@ function planScreen() {
 
 function saveDate(v) {
   var plan = getPlan(); plan.date = v;
-  localStorage.setItem('qadam_plan', JSON.stringify(plan));
+  localStorage.setItem('orda_plan', JSON.stringify(plan));
 }
 
 function copyMsg(btn) {
@@ -280,10 +280,10 @@ function feedback(v) {
 // ---------- Скрытый экран для команды: /#stats ----------
 // Показывает анонимные счётчики с этого телефона (для журнала тестирования).
 function statsScreen() {
-  var s = JSON.parse(localStorage.getItem('qadam_stats') || '{}');
+  var s = JSON.parse(localStorage.getItem('orda_stats') || '{}');
   app.innerHTML = '<h1>Stats (этот телефон)</h1><pre>' + esc(JSON.stringify(s, null, 2)) + '</pre>' +
     '<p class="small">started — начали анкету, finished — дошли до совета, planned — выбрали шаг, done — сделали шаг, helped_* — ответ «стало ли понятнее».</p>' +
-    '<button onclick="localStorage.removeItem(\'qadam_stats\');statsScreen()">Обнулить</button>' +
+    '<button onclick="localStorage.removeItem(\'orda_stats\');statsScreen()">Обнулить</button>' +
     '<button class="ghost" onclick="location.hash=\'\';render(\'start\')">←</button>';
 }
 
