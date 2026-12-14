@@ -1,3 +1,34 @@
+# NurTeens · YouthEra Hackathon 2026
+
+## О проекте
+**Orda** помогает школьникам 9–11 классов Караганды решить, остаться, уехать учиться и вернуться или уехать, опираясь на реальные возможности региона. Каждый результат заканчивается реальным шагом с местной организацией. Работает: 3 теста по 15 вопросов, каталог 11 организаций с источниками, аналитика рынка труда области, план шагов, новости, анонимный отзыв (метрика).
+
+## Демо
+- Сайт: https://alixezwww.github.io/orda/
+- Презентация: [docs/deck/Orda_NurTeens.pdf](docs/deck/Orda_NurTeens.pdf)
+- Журнал интервью: [interviews.md](interviews.md) · Журнал тестов: [tests.md](tests.md)
+
+## Стек
+HTML, CSS, JavaScript без фреймворков; Service Worker (офлайн); localStorage; Google Forms для анонимных отзывов. Сервера и базы данных нет.
+
+## Как запустить
+```bash
+git clone https://github.com/hackathon-kz/youthera-hackathon-2026-337-nurteens
+cd youthera-hackathon-2026-337-nurteens
+# открыть index.html в браузере (сборка и зависимости не нужны)
+```
+
+## Переменные окружения
+Не нужны.
+
+## Структура проекта
+`data.js` — данные с источниками · `quiz.js` — тесты и логика · `ui.js` — экраны и языки · `docs/` — архитектура, журналы, презентация.
+
+## Команда
+Koshkimbay Alinur (капитан), Torekhanov Altair, Temirkhan Arman.
+
+---
+
 # Orda — твой шаг в Караганде / Қарағандыдағы қадамың
 
 > YOUTHERA Hackathon 2026. Команда: **NurTeens** — Koshkimbay Alinur (капитан), Torekhanov Altair, Temirkhan Arman.
